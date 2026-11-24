@@ -83,10 +83,10 @@ const FRIENDS = [
         desc: '一个什么都可能有的box。',
     },
     {
-        name: "Huan's Log",
-        url: 'https://nekohuan.cyou',
-        avatar: 'https://nekohuan.cyou/avatar.webp',
-        desc: 'Bravery never goes out of fashion.',
+        name: "Conor Kuo",
+        url: 'https://cnrkuo.com',
+        avatar: 'https://cnrkuo.com/profile.png',
+        desc: 'Proud owner of a Chromebook w/o ChromeOS.',
     },
     {
         name: 'Fika',
