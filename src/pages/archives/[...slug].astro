@@ -99,7 +99,7 @@ if (firstImageRef?.startsWith("/")) {
     >
         <Content />
     </BlogPostView>
-    <Comments />
+    {post.data.comments && <Comments />}
 </Root>
 
 <script>

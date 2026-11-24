@@ -20,6 +20,8 @@ const blog = defineCollection({
 			hidden: z.boolean().default(false),
 			// 关联歌曲（网易云歌曲 id）：文章页日期行下方显示播放组件
 			music: z.coerce.number().optional(),
+			// 禁用评论区：false 时文章页不渲染评论区
+			comments: z.boolean().default(true),
 		}),
 });
 
