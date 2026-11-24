@@ -302,3 +302,38 @@
 		transition: none;
 	}
 }
+
+/* ============ 底部悬浮歌词条 ============ */
+
+.lyricBar {
+	position: fixed;
+	bottom: 1.5em;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 149; /* 面板（150）之下 */
+	box-sizing: border-box;
+	max-width: min(80vw, 36em);
+	padding: 0.45em 1.2em;
+	background: var(--green);
+	color: var(--bg);
+	font-size: 0.9em;
+	line-height: 1.5;
+	text-align: center;
+	pointer-events: none;
+	visibility: hidden;
+	opacity: 0;
+	transition:
+		opacity 0.3s ease,
+		visibility 0.3s ease;
+}
+
+.lyricBar[data-show] {
+	visibility: visible;
+	opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lyricBar {
+		transition: none;
+	}
+}

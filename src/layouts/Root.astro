@@ -634,6 +634,12 @@ const { title, description, image, backToTop = false, toc } = Astro.props;
                 <p class={musicStyles.empty}>加载中 …</p>
             </div>
         </div>
+        {/* 底部悬浮歌词条：播放中显示当前歌词行，由 musicPlayer.ts 驱动 */}
+        <div
+            class={musicStyles.lyricBar}
+            id="music-lyric"
+            transition:persist="music-lyric"
+        />
         {toc && toc.length > 0 && <TocPanel items={toc} />}
         <slot />
         <FloatActions backToTop={backToTop} toc={toc} />
