@@ -1,11 +1,17 @@
 /**
  * 哔哩哔哩视频链接卡片数据
  */
-import { fetchCardAsset } from './assets.mjs';
+import { randomUUID } from 'node:crypto';
+import { fetchCardAsset, biliProxyUrl } from './assets.mjs';
 import { cached } from './cache.mjs';
 
 const API_UA =
 	'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
+
+/**
+ * B 站 WAF 对无 cookie 的机房 IP（含大陆云服务器）会直接 412
+ */
+const BUIDV3 = randomUUID() + 'infoc';
 
 /**
  * 匹配 B 站视频链接
@@ -32,11 +38,12 @@ export function fetchBilibiliCard(v) {
 	return cached(key, async () => {
 		const query = v.bvid ? `bvid=${v.bvid}` : `aid=${v.aid}`;
 		const res = await fetch(
-			`https://api.bilibili.com/x/web-interface/view?${query}`,
+			biliProxyUrl(`https://api.bilibili.com/x/web-interface/view?${query}`),
 			{
 				headers: {
 					'User-Agent': API_UA,
 					Referer: 'https://www.bilibili.com/',
+					Cookie: `buvid3=${BUIDV3}`,
 				},
 				signal: AbortSignal.timeout(20_000),
 			},

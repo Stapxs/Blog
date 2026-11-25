@@ -41,6 +41,19 @@ Things to know:
   `node_modules/.astro/data-store.json` (build). After changing anything that
   affects Markdown rendering (either plugin), delete both files or unchanged
   `.md` files will keep serving the old HTML.
+- `yarn clean-cache` clears the link-card caches; `yarn clean-cache:all` also
+  clears the Markdown data-stores (run via `node scripts/clean-cache.mjs`).
+- `astro sync` (also run by `yarn typecheck`) renders every entry into the
+  build data-store as well. If a card fetch fails there (GitHub API 403
+  without `GITHUB_TOKEN`, Bilibili 412 from non-CN IPs), the degraded
+  card-less HTML is cached by digest and later builds reuse it silently —
+  the fetch-failure warnings then only appear in the sync step's log. Run
+  `yarn clean-cache:all` before rebuilding to force a fresh render; CI does
+  this in build.yml.
+- `BILI_PROXY` (build env, e.g. `https://host/bili`) routes Bilibili
+  requests through a whitelist nginx reverse proxy on a CN server — needed
+  because Bilibili 412-blocks datacenter IPs. Upstreams: `api.bilibili.com`
+  and any `*.hdslb.com` subdomain; see `deploy/nginx/*.conf`.
 
 ## Documentation
 

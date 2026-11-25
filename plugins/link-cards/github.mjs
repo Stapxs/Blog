@@ -51,6 +51,16 @@ function ghHeaders() {
 	return headers;
 }
 
+/** 403 多为匿名限额（CI 共享 IP 极易耗尽），报错里直接给出排查方向。 */
+function ghApiError(status) {
+	if (status === 403) {
+		return new Error(
+			'GitHub API HTTP 403（可能触发了匿名请求限额，CI 请确认 GITHUB_TOKEN 已注入当前步骤）',
+		);
+	}
+	return `GitHub API HTTP ${status}`;
+}
+
 /**
  * 抓取 GitHub 仓库卡片数据
  * @param {{ owner: string, repo: string }} r
@@ -71,7 +81,7 @@ export function fetchGitHubCard(r) {
 			);
 			return null;
 		}
-		if (!api.ok) throw new Error(`GitHub API HTTP ${api.status}`);
+		if (!api.ok) throw new Error(ghApiError(api.status));
 		const repo = await api.json();
 		if (!repo?.full_name) throw new Error('GitHub API 返回异常');
 
@@ -125,7 +135,7 @@ export function fetchGitHubReleaseCard(r) {
 			);
 			return null;
 		}
-		if (!api.ok) throw new Error(`GitHub API HTTP ${api.status}`);
+		if (!api.ok) throw new Error(ghApiError(api.status));
 		const release = await api.json();
 		if (!release?.tag_name) throw new Error('GitHub API 返回异常');
 

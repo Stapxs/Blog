@@ -1,6 +1,6 @@
 {
   "name": "stapxs-blog",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "author": "Stapx Steve [林槐]",
   "description": "林槐的杂货铺",
   "homepage": "https://blog.stapxs.cn",
@@ -14,6 +14,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "clean-cache": "node scripts/clean-cache.mjs",
+    "clean-cache:all": "node scripts/clean-cache.mjs --all",
     "typecheck": "astro sync && tsc --noEmit --runExternalCode"
   },
   "dependencies": {

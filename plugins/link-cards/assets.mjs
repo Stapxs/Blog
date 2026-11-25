@@ -15,6 +15,32 @@ export const ASSET_URL = '/link-cards';
 const UA =
 	'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 StapxsBlogLinkCards/1.0';
 
+/**
+ * B 站抓取代理（可选）
+ * 参考代理配置：deploy/bili-proxy.nginx.conf
+ */
+const BILI_PROXY = (process.env.BILI_PROXY ?? '').replace(/\/+$/, '');
+
+/** B 站相关域名（API 与图片 CDN） */
+export function isBiliHost(hostname) {
+	return hostname === 'api.bilibili.com' || hostname.endsWith('.hdslb.com');
+}
+
+/**
+ * 把 B 站 URL 改写到代理（未配置代理或非 B 站域名时原样返回）
+ * @param {string} url
+ */
+export function biliProxyUrl(url) {
+	if (!BILI_PROXY || !url) return url;
+	try {
+		const u = new URL(url);
+		if (!isBiliHost(u.hostname)) return url;
+		return `${BILI_PROXY}/${u.hostname}${u.pathname}${u.search}`;
+	} catch {
+		return url;
+	}
+}
+
 /** @typedef {{ kind: 'avatar' | 'cover', w?: number, h?: number }} AssetSpec */
 
 /**
@@ -32,7 +58,7 @@ export async function fetchCardAsset(url, name, spec) {
 	if (existsSync(dest)) return `${ASSET_URL}/${file}`;
 
 	try {
-		const res = await fetch(src, {
+		const res = await fetch(biliProxyUrl(src), {
 			headers: { 'User-Agent': UA, Referer: 'https://www.bilibili.com/' },
 			redirect: 'follow',
 			signal: AbortSignal.timeout(20_000),

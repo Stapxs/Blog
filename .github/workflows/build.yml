@@ -14,11 +14,15 @@ jobs:
     name: 类型检查与构建
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      # B 站抓取代理（deploy/bili-proxy.nginx.conf）
+      # CI 的海外 IP 会被 B 站 API 412 风控
+      BILI_PROXY: ${{ secrets.BILI_PROXY }}
     steps:
       - name: 拉取代码
         uses: actions/checkout@v7
 
-      # Node 版本跟随仓库里的 .tool-versions（asdf），与本地开发环境保持一致
       - name: 配置 Node
         uses: actions/setup-node@v7
         with:
@@ -32,10 +36,7 @@ jobs:
         run: yarn typecheck
 
       - name: 构建静态文件
-        run: yarn build
-        env:
-          # 链接卡片抓 GitHub API 使用
-          GITHUB_TOKEN: ${{ github.token }}
+        run: yarn clean-cache:all && yarn build
 
       - name: 上传构建产物（dist/）
         uses: actions/upload-artifact@v7
