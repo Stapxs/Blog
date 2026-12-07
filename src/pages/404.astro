@@ -1,0 +1,29 @@
+---
+import Root from "../layouts/Root.astro";
+import NotFoundView from "../components/pages/NotFoundView";
+import { SITE_TITLE } from "../consts";
+
+/* 自定义 404（bare 整页模式）：未知路由渲染本页（dev 由开发服务器接管，
+ * 构建产物为 404.html，由静态托管平台在命中错误时回退）。
+ * 请求路径由页面脚本回显，唯一交互是 cd ~ 回首页。 */
+---
+
+<Root
+    title={`404 · 页面不存在 | ${SITE_TITLE}`}
+    description="要找的页面不在这里（Not Found）"
+    bare
+>
+    <NotFoundView />
+</Root>
+
+<script>
+    /* 404 页：把请求路径回显到报错行；直连与 SPA 到达均覆盖 */
+    const fillPath = () => {
+        const path = decodeURI(location.pathname) || "/";
+        document.querySelectorAll("[data-404-path]").forEach((el) => {
+            el.textContent = path;
+        });
+    };
+    fillPath();
+    document.addEventListener("astro:page-load", fillPath);
+</script>

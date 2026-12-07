@@ -209,7 +209,10 @@ hr {
 	border-top: 1px solid rgb(var(--gray-light));
 }
 @media (max-width: 720px) {
-	html {
+	/* 注意：这里必须用 :root（伪类特异性 0,1,0）而非 html（0,0,1），
+	 * 否则会被上方 :root 基础规则里的 --page-zoom: 1 压掉 —— 该变量被
+	 * 搜索面板 / TOC / 音乐播放器 / 相册灯箱 / 评论字号等用于抵消 zoom */
+	:root {
 		zoom: 0.85;
 		--page-zoom: 0.85;
 	}

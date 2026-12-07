@@ -26,6 +26,7 @@ import "../components/pages/AboutView.module.css";
 import "../components/pages/FriendsView.module.css";
 import "../components/pages/PhotosView.module.css";
 import "../components/pages/QuotesView.module.css";
+import "../components/pages/NotFoundView.module.css";
 import "@waline/client/waline.css";
 import "../styles/waline.css";
 import "../styles/comments.css";
@@ -40,9 +41,12 @@ interface Props {
     backToTop?: boolean;
     /** 目录 */
     toc?: TocItem[];
+    /** 整页模式（404）：不渲染页头 / 搜索 / 音乐 / 悬浮件，仅正文 + footer */
+    bare?: boolean;
 }
 
-const { title, description, image, backToTop = false, toc } = Astro.props;
+const { title, description, image, backToTop = false, toc, bare = false } =
+    Astro.props;
 ---
 
 <!doctype html>
@@ -520,129 +524,136 @@ const { title, description, image, backToTop = false, toc } = Astro.props;
         {/* 无刷新导航 */}
         <ClientRouter fallback="swap" />
     </head>
-    <body>
+    <body class={bare ? "err" : undefined}>
         {/* 首访欢迎 */}
         <WelcomeGate />
-        <Header siteTitle={SITE_TITLE} currentPath={Astro.url.pathname} />
-        {/* 搜索面板*/}
-        <div
-            class="search-panel"
-            id="search-panel"
-            role="dialog"
-            aria-label="搜索"
-        >
-            <span class="search-title">搜索</span>
-            <div class="search-row">
-                <span class="cmd-prompt">&gt;</span>
-                <input
-                    class="search-input"
-                    type="text"
-                    placeholder="输入关键词…"
-                    autocomplete="off"
+        {!bare && (
+            <>
+                <Header
+                    siteTitle={SITE_TITLE}
+                    currentPath={Astro.url.pathname}
                 />
-            </div>
-        </div>
-        <div
-            class={musicStyles.panel}
-            id="music-panel"
-            transition:persist="music-panel"
-            role="complementary"
-            aria-label="音乐播放器"
-        >
-            <span class={musicStyles.title}>音乐播放器</span>
-            {/* 播放器本体 */}
-            <div class={musicStyles.player} id="music-player">
-                <span
-                    class={`${musicStyles.sp} ${musicStyles.spFuschia}`}
-                    id="music-sp1"
-                />
-                <span
-                    class={`${musicStyles.sp} ${musicStyles.spOrange}`}
-                    id="music-sp2"
-                />
-                <span
-                    class={`${musicStyles.sp} ${musicStyles.spYellow}`}
-                    id="music-sp3"
-                />
-                <span
-                    class={`${musicStyles.sp} ${musicStyles.spGreen}`}
-                    id="music-sp4"
+                {/* 搜索面板*/}
+                <div
+                    class="search-panel"
+                    id="search-panel"
+                    role="dialog"
+                    aria-label="搜索"
                 >
-                    __________________________________
-                </span>
-                <span class={musicStyles.ticker} id="music-ticker" />
-                <div class={musicStyles.row}>
-                    <button
-                        type="button"
-                        class={musicStyles.btn}
-                        id="music-prev"
-                        data-colour="grey"
-                    />
-                    <button
-                        type="button"
-                        class={musicStyles.btn}
-                        id="music-b30"
-                        data-colour="grey"
-                    />
-                    <button
-                        type="button"
-                        class={musicStyles.btn}
-                        id="music-stop"
-                        data-colour="grey"
-                    />
-                    <button
-                        type="button"
-                        class={musicStyles.btn}
-                        id="music-f30"
-                        data-colour="grey"
-                    />
-                    <button
-                        type="button"
-                        class={musicStyles.btn}
-                        id="music-next"
-                        data-colour="grey"
-                    />
-                </div>
-                <div class={musicStyles.row}>
-                    <span class={musicStyles.time} id="music-time">
-                        --:--:--
-                    </span>
-                    <div class={musicStyles.volgroup}>
-                        <button
-                            type="button"
-                            class={musicStyles.btn}
-                            id="music-vminus"
-                            data-colour="grey"
-                        />
-                        <span class={musicStyles.vol} id="music-vol">
-                            ....
-                        </span>
-                        <button
-                            type="button"
-                            class={musicStyles.btn}
-                            id="music-vplus"
-                            data-colour="grey"
+                    <span class="search-title">搜索</span>
+                    <div class="search-row">
+                        <span class="cmd-prompt">&gt;</span>
+                        <input
+                            class="search-input"
+                            type="text"
+                            placeholder="输入关键词…"
+                            autocomplete="off"
                         />
                     </div>
                 </div>
-            </div>
-            <div
-                class={musicStyles.playlist}
-                id="music-playlist"
-                data-hover-list
-            >
-                <p class={musicStyles.empty}>加载中 …</p>
-            </div>
-        </div>
-        {/* 底部悬浮歌词条：播放中显示当前歌词行，由 musicPlayer.ts 驱动 */}
-        <div
-            class={musicStyles.lyricBar}
-            id="music-lyric"
-            transition:persist="music-lyric"
-        />
+                <div
+                    class={musicStyles.panel}
+                    id="music-panel"
+                    transition:persist="music-panel"
+                    role="complementary"
+                    aria-label="音乐播放器"
+                >
+                    <span class={musicStyles.title}>音乐播放器</span>
+                    {/* 播放器本体 */}
+                    <div class={musicStyles.player} id="music-player">
+                        <span
+                            class={`${musicStyles.sp} ${musicStyles.spFuschia}`}
+                            id="music-sp1"
+                        />
+                        <span
+                            class={`${musicStyles.sp} ${musicStyles.spOrange}`}
+                            id="music-sp2"
+                        />
+                        <span
+                            class={`${musicStyles.sp} ${musicStyles.spYellow}`}
+                            id="music-sp3"
+                        />
+                        <span
+                            class={`${musicStyles.sp} ${musicStyles.spGreen}`}
+                            id="music-sp4"
+                        >
+                            __________________________________
+                        </span>
+                        <span class={musicStyles.ticker} id="music-ticker" />
+                        <div class={musicStyles.row}>
+                            <button
+                                type="button"
+                                class={musicStyles.btn}
+                                id="music-prev"
+                                data-colour="grey"
+                            />
+                            <button
+                                type="button"
+                                class={musicStyles.btn}
+                                id="music-b30"
+                                data-colour="grey"
+                            />
+                            <button
+                                type="button"
+                                class={musicStyles.btn}
+                                id="music-stop"
+                                data-colour="grey"
+                            />
+                            <button
+                                type="button"
+                                class={musicStyles.btn}
+                                id="music-f30"
+                                data-colour="grey"
+                            />
+                            <button
+                                type="button"
+                                class={musicStyles.btn}
+                                id="music-next"
+                                data-colour="grey"
+                            />
+                        </div>
+                        <div class={musicStyles.row}>
+                            <span class={musicStyles.time} id="music-time">
+                                --:--:--
+                            </span>
+                            <div class={musicStyles.volgroup}>
+                                <button
+                                    type="button"
+                                    class={musicStyles.btn}
+                                    id="music-vminus"
+                                    data-colour="grey"
+                                />
+                                <span class={musicStyles.vol} id="music-vol">
+                                    ....
+                                </span>
+                                <button
+                                    type="button"
+                                    class={musicStyles.btn}
+                                    id="music-vplus"
+                                    data-colour="grey"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                    <div
+                        class={musicStyles.playlist}
+                        id="music-playlist"
+                        data-hover-list
+                    >
+                        <p class={musicStyles.empty}>加载中 …</p>
+                    </div>
+                </div>
+                {/* 底部悬浮歌词条：播放中显示当前歌词行，由 musicPlayer.ts 驱动 */}
+                <div
+                    class={musicStyles.lyricBar}
+                    id="music-lyric"
+                    transition:persist="music-lyric"
+                />
+            </>
+        )}
         {toc && toc.length > 0 && <TocPanel items={toc} />}
         <slot />
-        <FloatActions backToTop={backToTop} toc={toc} />
+        {!bare && <FloatActions backToTop={backToTop} toc={toc} />}
         <Footer />
     </body>
 
@@ -667,6 +678,21 @@ const { title, description, image, backToTop = false, toc } = Astro.props;
             const show = (el: Element | null) => el?.classList.add("boot-in");
             const one = (s: string) => document.querySelector(s);
             const all = (s: string) => Array.from(document.querySelectorAll(s));
+
+            /* bare（404）页没有 header / 标题 / 命令行：各阶段都是空操作，
+             * 不再按原排程干等 —— main 直接出现，正文立刻乱码入场 */
+            if (document.body.classList.contains("err")) {
+                show(one('[data-boot="main"]'));
+                all('[data-boot="rest"]').forEach((el, i) => {
+                    play(el as HTMLElement, {
+                        duration: 900,
+                        delay: 150 + i * 200,
+                    });
+                    show(el);
+                });
+                window.setTimeout(() => html.classList.remove("boot"), 1500);
+                return;
+            }
 
             /* P1（t=0）：标题 chip + 导航链接 —— 打字机 */
             const title = one('[data-boot="title"]');
@@ -722,17 +748,27 @@ const { title, description, image, backToTop = false, toc } = Astro.props;
         const SWAP_KEYS = ["pagetitle", "cmd", "rest"] as const;
         const OVERLAY_KEYS = new Set(["pagetitle", "cmd"]);
         let prevMainHeight: number | null = null;
+        /* 404（bare）进入 / 退出：跳过换页动画，直接切换 */
+        let plainSwap = false;
 
         document.addEventListener("astro:before-swap", (event) => {
             if (!MOTION_OK()) return;
             const newDoc = (event as Event & { newDocument: Document })
                 .newDocument;
 
-            // 记录旧页面 main 高度，交换后做平滑形变
-            const oldMain = document.querySelector(
-                '[data-boot="main"]',
-            ) as HTMLElement | null;
-            prevMainHeight = oldMain ? oldMain.offsetHeight : null;
+            /* 404（bare）相关切换：不铺幽灵层 —— 旧页无退场动画、直接消失；
+             * 新页照常空白化，由 after-swap 直接入场（乱码揭示保留） */
+            const newIs404 = newDoc.body.classList.contains("err");
+            plainSwap = document.body.classList.contains("err") || newIs404;
+
+            /* 记录旧页面 main 高度，交换后做平滑形变；
+             * 进入 404 时新页为整屏布局，直接到位、不做高度形变 */
+            if (!newIs404) {
+                const oldMain = document.querySelector(
+                    '[data-boot="main"]',
+                ) as HTMLElement | null;
+                prevMainHeight = oldMain ? oldMain.offsetHeight : null;
+            }
 
             SWAP_KEYS.forEach((key) => {
                 const olds = Array.from(
@@ -748,6 +784,8 @@ const { title, description, image, backToTop = false, toc } = Astro.props;
                     target.style.visibility = "hidden";
                     blankNode(target);
 
+                    /* 404 相关切换：不克隆旧内容（无退场），仅保留入场编排 */
+                    if (plainSwap) return;
                     if (!oel) return; // 无旧元素可克隆，跳过幽灵层创建
 
                     const host = newDoc.createElement("div");
@@ -777,7 +815,43 @@ const { title, description, image, backToTop = false, toc } = Astro.props;
             // boot 若在进行中，立即解除
             html.classList.remove("boot");
 
+            const wasPlain = plainSwap;
+            plainSwap = false;
+
             if (!MOTION_OK()) return;
+
+            // ========== 入场 ==========
+            const reveal = (real: HTMLElement) => {
+                real.style.visibility = "visible";
+                real.animate([{ opacity: "0" }, { opacity: "1" }], {
+                    duration: 450,
+                    easing: "ease-out",
+                });
+                play(real, {
+                    duration: 900,
+                    onDone: () => {
+                        real.style.visibility = "";
+                    },
+                });
+            };
+
+            // ========== 分页指示器（data-boot="static"）==========
+            const PAG_FADE = 250;
+            const fadePagers = (direction: "out" | "in") => {
+                document
+                    .querySelectorAll<HTMLElement>('main [data-boot="static"]')
+                    .forEach((el) => {
+                        if (direction === "out") {
+                            el.style.visibility = "hidden";
+                        } else {
+                            el.style.visibility = "visible";
+                            el.animate([{ opacity: "0" }, { opacity: "1" }], {
+                                duration: PAG_FADE,
+                                easing: "ease",
+                            });
+                        }
+                    });
+            };
 
             // ========== 高度形变 ==========
             let heightMorph: (() => void) | null = null;
@@ -823,43 +897,28 @@ const { title, description, image, backToTop = false, toc } = Astro.props;
             }
             prevMainHeight = null;
 
+            /* ========== 404 相关切换：无退场，直接入场 ========== */
+            if (wasPlain) {
+                SWAP_KEYS.forEach((key) => {
+                    document
+                        .querySelectorAll<HTMLElement>(
+                            `main [data-boot="${key}"][style*="visibility"]`,
+                        )
+                        .forEach((el) => {
+                            if (el.style.visibility === "hidden") reveal(el);
+                        });
+                });
+                // 新内容入场 → 分页指示器同步淡入 + 容器高度过渡
+                fadePagers("in");
+                heightMorph?.();
+                heightMorph = null;
+                return;
+            }
+
             const hosts = Array.from(
                 document.querySelectorAll("[data-swap-host]"),
             );
             if (hosts.length === 0) return;
-
-            // ========== 入场 ==========
-            const reveal = (real: HTMLElement) => {
-                real.style.visibility = "visible";
-                real.animate([{ opacity: "0" }, { opacity: "1" }], {
-                    duration: 450,
-                    easing: "ease-out",
-                });
-                play(real, {
-                    duration: 900,
-                    onDone: () => {
-                        real.style.visibility = "";
-                    },
-                });
-            };
-
-            // ========== 分页指示器（data-boot="static"）==========
-            const PAG_FADE = 250;
-            const fadePagers = (direction: "out" | "in") => {
-                document
-                    .querySelectorAll<HTMLElement>('main [data-boot="static"]')
-                    .forEach((el) => {
-                        if (direction === "out") {
-                            el.style.visibility = "hidden";
-                        } else {
-                            el.style.visibility = "visible";
-                            el.animate([{ opacity: "0" }, { opacity: "1" }], {
-                                duration: PAG_FADE,
-                                easing: "ease",
-                            });
-                        }
-                    });
-            };
 
             const restPairs: Array<{ host: HTMLElement; real: HTMLElement }> =
                 [];
