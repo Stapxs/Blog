@@ -1,5 +1,6 @@
 /* 碎碎念（/quotes）：随机抽取、复制、自动播放、年份筛选与像素星空。
- * 数据由 quotes.astro 构建期注入 [data-quote-machine] 的 data-quotes 属性。 */
+ * 数据由 quotes.astro 构建期注入 [data-quote-machine] 的 data-quotes 属性；
+ * /quotes/[id] 直达页经 data-open-id 指定初始语录，加载后自动全屏展示。 */
 
 import type { Quote } from './quotesData';
 import { play } from './scramble';
@@ -162,7 +163,7 @@ function setup() {
 	const fromEl = machine.querySelector<HTMLElement>('[data-quote-from]')!;
 	const dateEl = machine.querySelector<HTMLElement>('[data-quote-date]')!;
 	const metaEl = machine.querySelector<HTMLElement>('[data-quote-meta]')!;
-	const counterEl = machine.querySelector<HTMLElement>('[data-quote-counter]')!;
+	const counterEl = machine.querySelector<HTMLAnchorElement>('[data-quote-counter]')!;
 	const statsEl = machine.querySelector<HTMLElement>('[data-quote-stats]')!;
 	const drawBtn = machine.querySelector<HTMLButtonElement>('[data-quote-draw]')!;
 	const copyBtn = machine.querySelector<HTMLButtonElement>('[data-quote-copy]')!;
@@ -200,7 +201,10 @@ function setup() {
 		textEl.textContent = q.text;
 		fromEl.textContent = q.from ? `—— ${q.from}` : '';
 		dateEl.textContent = q.date.replace('-', '.');
-		counterEl.textContent = `#${String(q.id).padStart(3, '0')}`;
+		counterEl.textContent = `#${String(q.id).padStart(3, '0')} / ${quotes.length}`;
+		/* counter 是当前语录的直达链接（/quotes/[id]） */
+		counterEl.href = `/quotes/${q.id}`;
+		counterEl.title = `全屏打开 #${String(q.id).padStart(3, '0')}（直达链接）`;
 
 		if (textMotionOk()) play(textEl, { duration: 850 });
 		if (motionOk())
@@ -330,6 +334,12 @@ function setup() {
 	const fsActive = () => document.fullscreenElement === machine || fsFallback();
 	const syncFs = () => fsBtn.setAttribute('aria-pressed', String(fsActive()));
 
+	function enterFallback() {
+		machine.setAttribute('data-fs-fallback', '');
+		document.body.style.overflow = 'hidden';
+		syncFs();
+	}
+
 	function exitFallback() {
 		machine.removeAttribute('data-fs-fallback');
 		document.body.style.overflow = '';
@@ -337,17 +347,9 @@ function setup() {
 	}
 
 	let fsPending = false;
-	async function toggleFullscreen() {
-		if (fsPending) return;
-		if (document.fullscreenElement === machine) {
-			await document.exitFullscreen().catch(() => {});
-			return;
-		}
-		if (fsFallback()) {
-			exitFallback();
-			return;
-		}
-		/* 原生全屏优先；iOS Safari 等不支持时退回固定定位全屏 */
+	/* 原生全屏优先；无用户手势（直达页自动全屏）或 iOS Safari 等不支持时
+	 * 退回固定定位全屏，两者视觉一致 */
+	async function requestFullscreenOrFallback() {
 		if ('requestFullscreen' in machine) {
 			fsPending = true;
 			try {
@@ -359,9 +361,20 @@ function setup() {
 				fsPending = false;
 			}
 		}
-		machine.setAttribute('data-fs-fallback', '');
-		document.body.style.overflow = 'hidden';
-		syncFs();
+		enterFallback();
+	}
+
+	async function toggleFullscreen() {
+		if (fsPending) return;
+		if (document.fullscreenElement === machine) {
+			await document.exitFullscreen().catch(() => {});
+			return;
+		}
+		if (fsFallback()) {
+			exitFallback();
+			return;
+		}
+		await requestFullscreenOrFallback();
 	}
 
 	/* 退出原生全屏时顺带清掉可能残留的回退态，否则机器仍被固定定位撑满视口 */
@@ -409,7 +422,15 @@ function setup() {
 
 	updateStats();
 	ensureLoop();
-	draw(false); // 首条随机（不上报）
+
+	/* /quotes/[id] 直达页：展示指定语录并自动进入全屏（原生被拒则固定定位回退） */
+	const openQuote = quotes.find((q) => q.id === Number(machine.dataset.openId));
+	if (openQuote) {
+		present(openQuote);
+		void requestFullscreenOrFallback();
+	} else {
+		draw(false); // 首条随机（不上报）
+	}
 
 	api = {
 		draw: () => draw(true),

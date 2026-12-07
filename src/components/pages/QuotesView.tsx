@@ -15,6 +15,8 @@ import styles from './QuotesView.module.css';
 
 interface Props {
 	quotes: Quote[];
+	/** /quotes/[id] 直达页传入：初始展示该条，前端加载后自动全屏 */
+	initialId?: number;
 }
 
 /* 年份 chip 的配色（按年份倒序循环取色） */
@@ -28,7 +30,7 @@ const YEAR_COLORS = [
 	'var(--red)',
 ];
 
-export default function QuotesView({ quotes }: Props) {
+export default function QuotesView({ quotes, initialId }: Props) {
 	const total = quotes.length;
 	const years = [...new Set(quotes.map((q) => q.year))].sort((a, b) => b - a);
 	const yearCount = (y: number) => quotes.filter((q) => q.year === y).length;
@@ -37,7 +39,10 @@ export default function QuotesView({ quotes }: Props) {
 	const maxYear = years[0];
 
 	const initial =
-		quotes.find((q) => q.text.includes('夜、星空与晚风')) ?? quotes[0];
+		(initialId != null ? quotes.find((q) => q.id === initialId) : undefined) ??
+		quotes.find((q) => q.text.includes('夜、星空与晚风')) ??
+		quotes[0];
+	const initialNo = String(initial.id).padStart(3, '0');
 
 	return (
 		<main data-boot="main">
@@ -56,6 +61,7 @@ export default function QuotesView({ quotes }: Props) {
 					className={styles.machine}
 					data-quote-machine
 					data-quotes={JSON.stringify(quotes)}
+					data-open-id={initialId != null ? String(initialId) : undefined}
 				>
 					<div className={styles.head}>
 						<span className={styles.brand}>
@@ -64,9 +70,15 @@ export default function QuotesView({ quotes }: Props) {
 							<span className={styles.ver}>v1.0</span>
 						</span>
 						<span className={styles.headRight}>
-							<span className={styles.counter} data-quote-counter>
-								#{String(initial.id).padStart(3, '0')} / {total}
-							</span>
+							{/* 当前语录的直达链接（/quotes/[id]，全屏打开） */}
+							<a
+								className={styles.counter}
+								data-quote-counter
+								href={`/quotes/${initial.id}`}
+								title={`全屏打开 #${initialNo}（直达链接）`}
+							>
+								#{initialNo} / {total}
+							</a>
 							<button
 								type="button"
 								className={styles.iconBtn}
@@ -140,6 +152,7 @@ export default function QuotesView({ quotes }: Props) {
 						{years.map((y, i) => (
 							<button
 								type="button"
+								key={y}
 								className={styles.chip}
 								data-quote-year={String(y)}
 								style={{ '--chip': YEAR_COLORS[i % YEAR_COLORS.length] } as CSSProperties}

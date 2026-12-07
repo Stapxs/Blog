@@ -39,6 +39,12 @@
 	font-variant-numeric: tabular-nums;
 }
 
+/* counter 是直达 /quotes/[id] 的链接 */
+.counter:hover {
+	color: var(--blue);
+	text-decoration: underline;
+}
+
 .headRight {
 	display: inline-flex;
 	align-items: center;

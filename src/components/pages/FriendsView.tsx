@@ -1,7 +1,6 @@
 import PageTitle from '../PageTitle';
 import styles from './FriendsView.module.css';
 
-/* 友链（沿用旧站数据；头像统一 https） */
 const FRIENDS = [
     {
         name: 'Chuhelan',

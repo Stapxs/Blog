@@ -1,0 +1,33 @@
+---
+import type { GetStaticPaths } from "astro";
+import Root from "../../layouts/Root.astro";
+import QuotesView from "../../components/pages/QuotesView";
+import { parseQuotes } from "../../scripts/quotesData";
+import { SITE_TITLE } from "../../consts";
+import quotesRaw from "../../content/blog/ss-ana.md?raw";
+
+/* /quotes/[id]：语录直达页。构建期渲染指定语录的初始内容（无 JS 也可读），
+ * 前端加载后由 quotes.ts 自动进入全屏展示该条 */
+export const getStaticPaths: GetStaticPaths = async () => {
+	const quotes = parseQuotes(quotesRaw);
+	return quotes.map((q) => ({
+		params: { id: String(q.id) },
+		props: { id: q.id },
+	}));
+};
+
+type Props = { id: number };
+
+const quotes = parseQuotes(quotesRaw);
+const quote = quotes.find((q) => q.id === Astro.props.id) ?? quotes[0];
+const no = String(quote.id).padStart(3, "0");
+const summary =
+	quote.text.length > 60 ? `${quote.text.slice(0, 60)}……` : quote.text;
+---
+
+<Root
+	title={`碎碎念 #${no} | ${SITE_TITLE}`}
+	description={`『${summary}』${quote.from ? ` —— ${quote.from}` : ""}（林槐语录 · ${quote.date.replace("-", ".")}）`}
+>
+	<QuotesView quotes={quotes} initialId={quote.id} />
+</Root>
