@@ -12,9 +12,9 @@ const FRIENDS = [
     },
     {
         name: 'Doodle Huang',
-        url: 'https://doodlehuang.wordpress.com/',
+        url: 'https://doodlehuang.com',
         avatar:
-            'https://doodlehuang.files.wordpress.com/2020/03/2635148446.jpg',
+            'https://assets.doodlehuang.com/avatar.jpg',
         desc: 'Not coder, not programmer, not developer, but a player of life!',
     },
     {
