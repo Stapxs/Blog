@@ -80,6 +80,12 @@ function gpcEnabled(): boolean {
     return navigator.globalPrivacyControl === true;
 }
 
+/** GPC 首访（无授权记录）：GPC 信号本身即「仅必要」授权，
+ *  隐藏 cookie 授权卡并自动确认，只留基本设置卡 */
+function gpcHidesCookieCard(): boolean {
+    return gpcEnabled() && readConsent() === null;
+}
+
 /** 生效授权：GPC 开启时视为「仅必要」，除非用户在本站明确选择过 */
 function effectiveConsent(): ConsentRecord | null {
     const rec = readConsent();
@@ -180,6 +186,9 @@ function syncSettingsUI() {
     }
 }
 
+/** GPC 首访时自动确认的 cookie 卡（写入记录的时机在关窗时） */
+let gpcAutoCookie = false;
+
 function openGate() {
     const gate = gateEl();
     if (!gate) return;
@@ -188,6 +197,8 @@ function openGate() {
         lastFocus = document.activeElement as HTMLElement | null;
         root.classList.add('gate-open');
     }
+    const gpcCookie = gpcHidesCookieCard();
+    document.documentElement.classList.toggle('gate-gpc', gpcCookie);
     const view = gate.querySelector<HTMLElement>('.gateView');
     if (view) {
         stopGateResize();
@@ -195,8 +206,17 @@ function openGate() {
     }
     document.body.style.overflow = 'hidden';
     resetConfirmState();
+    /* GPC 首访：cookie 卡隐藏，直接视作已按「仅必要」授权 */
+    gpcAutoCookie = gpcCookie;
+    confirmed.cookie = gpcCookie;
     syncSettingsUI();
-    gate.querySelector<HTMLElement>('[data-gate-accept]')?.focus();
+    gate
+        .querySelector<HTMLElement>(
+            gpcCookie
+                ? '[data-gate-settings-ok]'
+                : '[data-gate-accept]',
+        )
+        ?.focus();
     scrambleIn();
 }
 
@@ -271,6 +291,10 @@ function closeGate() {
     const gate = gateEl();
     const root = document.documentElement;
 
+    /* GPC 首访关窗：补落一条「仅必要」授权记录，之后不再弹首访窗口 */
+    if (gpcAutoCookie && !readConsent()) writeConsent('essential');
+    gpcAutoCookie = false;
+
     const runBootNow =
         window.__bootPending === true &&
         textMotionOk() &&
@@ -307,8 +331,11 @@ function closeGate() {
 /* ============ 状态同步 ============ */
 
 function syncGate() {
-    if (effectiveConsent()) {
+    /* 窗口是否弹由「有没有授权记录」决定；GPC 只影响 cookie 卡的
+     * 显隐与生效授权级别（effectiveConsent），不再整个吞掉首访窗口 */
+    if (readConsent()) {
         document.documentElement.classList.remove('gate-open');
+        document.documentElement.classList.remove('gate-gpc');
         document.body.style.overflow = '';
         gateEl()?.classList.remove('closing');
         stopGateResize();
@@ -371,7 +398,13 @@ export function initWelcomeGate(boot: () => void) {
             gate.querySelectorAll<HTMLElement>(
                 'button, [href], input, select, textarea',
             ),
-        ).filter((f) => !f.hasAttribute('disabled'));
+        ).filter(
+            (f) =>
+                !f.hasAttribute('disabled') &&
+                /* 排除 GPC 隐藏掉的 cookie 卡里的按钮（display:none
+                 * 不在布局中，否则焦点陷阱会把 Tab 按死在空按钮上） */
+                f.offsetParent !== null,
+        );
         if (focusables.length === 0) return;
         const first = focusables[0]!;
         const last = focusables[focusables.length - 1]!;

@@ -208,6 +208,24 @@
         display: block;
     }
 
+    /* GPC 首访：GPC 信号已表明「仅必要」，cookie 授权卡直接隐藏。
+     * gate-gpc 由 Root 的内联脚本在水合前写好，不会闪现。
+     * 用户明确选择过后（有授权记录）重开窗口时卡片照常显示。 */
+    :global(html.gate-gpc) .cardCookie {
+        display: none;
+    }
+
+    /* 只剩设置卡：收窄居中，不撑满两卡的整行宽度 */
+    :global(html.gate-gpc) .cards {
+        justify-content: center;
+        align-items: center;
+    }
+
+    :global(html.gate-gpc) .cardSettings {
+        flex: 1 1 0;
+        max-width: 34em;
+    }
+
     .gateView {
         position: absolute;
         top: 0;

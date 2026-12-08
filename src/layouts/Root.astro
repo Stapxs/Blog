@@ -73,14 +73,18 @@ const { title, description, image, backToTop = false, toc, bare = false } =
                 } catch (e) {}
 
                 var gateOpen = false;
+                var gpc = false;
                 try {
-                    // GPC 信号视为「仅必要」授权，不再弹首访窗口
-                    gateOpen =
-                        !localStorage.getItem("cookie-consent") &&
-                        navigator.globalPrivacyControl !== true;
+                    // 无授权记录就弹首访窗口；GPC 信号不拦截窗口，
+                    // 只是隐藏窗口里的 cookie 授权卡（gate-gpc）
+                    gateOpen = !localStorage.getItem("cookie-consent");
+                    gpc = navigator.globalPrivacyControl === true;
                 } catch (e) {}
                 if (gateOpen)
                     document.documentElement.classList.add("gate-open");
+                if (gateOpen && gpc)
+                    // GPC 首访：cookie 卡在水合前就隐藏，避免闪现
+                    document.documentElement.classList.add("gate-gpc");
 
                 try {
                     if (localStorage.getItem("cursor") === "off")
