@@ -8,7 +8,7 @@ pubDate: '2020-03-27 21:54'
 updatedDate: '2020-03-27 21:54'
 ---
 
-![Dark SSZHP.png](../../assets/3441565065.png)
+![Dark SSZHP.png](../../assets/blog/typecho-darkmode/3441565065.png)
 
 在 SS 日益完善自己的 BLOG 之后，于是就开始追求起了更多的功能，在瞎逛的时候看到了别人的暗黑模式~~就流下了口水~~，于是自己研究了下，主要分为以下两部分：
 ### 自动切换
@@ -41,7 +41,7 @@ updatedDate: '2020-03-27 21:54'
 ### DarkMode.css
 最后编写用于覆盖页面样式的 “DarkMode.css” 这是最简单的事情，也是最累的活，把页面上所有的元素的 CSS 样式进行重写覆盖，将浅色用深色替换，这儿我用了谷歌 Material Design 开发者工具里的 [Color Tool][3] 进行 Light 颜色和 Dark 颜色的转换。值得一提的是这也是谷歌为数不多可以在国内打开的页面。
 
-![Color Tool.png](../../assets/270571186.png)
+![Color Tool.png](../../assets/blog/typecho-darkmode/270571186.png)
 
 ~~~css
 /*
@@ -74,6 +74,6 @@ background-color: #292D2F !important;
 ~~~
 ### 题外话
 你微软资源管理器和 FTP 一起，总能给你些惊喜 ——
-![zyglq.png](../../assets/4131249591.png)
+![zyglq.png](../../assets/blog/typecho-darkmode/4131249591.png)
 ### 尾巴
 虽然花了不少时间，虽然做完之后有一点点的小 BUG，但不管怎么样，还是很满意的，还是很有成就感的，认真去做一件事情真的很快乐，也真的很舒服。

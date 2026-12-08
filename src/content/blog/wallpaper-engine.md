@@ -8,7 +8,7 @@ pubDate: '2020-03-25 20:12'
 updatedDate: '2021-01-12'
 ---
 
-![1904539342.png](../../assets/3186249172.png)
+![1904539342.png](../../assets/blog/wallpaper-engine/3186249172.png)
 
 Wallpaper Enginer (简称 WE) 是一款强大的动态壁纸驱动应用，为什么说驱动呢，因为在 WE 中，动态壁纸按照实现类型分为以下几种：
 
@@ -53,7 +53,7 @@ Wallpaper Engine 的壁纸设置项以一个 JSON 文件保存在壁纸目录内
 ```
 这个 JSON 包含了壁纸的全部信息，包括分级、分类、名称、介绍以及完整的设置内容等，当然一般情况下不需要去手动编辑这个文件，因为你可以通过 WE 自带编辑器来生成（不过自动生成的名称会很长很长，不方便后期使用，可以手动修改。）
 
-![3568319299.png](../../assets/2080048007.png){: class=right}
+![3568319299.png](../../assets/blog/wallpaper-engine/2080048007.png){: class=right}
 
 当然，因为设置页面其实也是基于 HTML 的，所有可以在设置标签里使用大部分 H5 的标签。
 
@@ -95,7 +95,7 @@ if(properties.Ch_OneCl) {
 
 剩下的就是在网页中的操作了。
 
-![165664309.png](../../assets/1546394242.png){: class=right}
+![165664309.png](../../assets/blog/wallpaper-engine/1546394242.png){: class=right}
 
 ```javascript
 if (properties.ChBkg) {

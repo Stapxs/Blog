@@ -8,7 +8,7 @@ pubDate: '2020-03-30 15:40'
 updatedDate: '2020-03-30 15:40'
 ---
 
-![steam.png](../../assets/2426512716.png)
+![steam.png](../../assets/blog/typecho-live2d/2426512716.png)
 
 （此系列同暗黑模式 / 大雾）
 在2019 年 8 月的那个风和日丽的下午，我折腾了三天的看板娘 Wallpaper Engine 动态壁纸移植版被发布到了 Steam 上，那时候正好是各大博客开始流行看板娘的时候，于是我扣代码搞成了壁纸。
@@ -92,4 +92,4 @@ https://live2d.fghrsh.net/api/get/?id=[模型ID]-[服装ID]
 在上面我的示例链接里，切换模型和服装已经设置成了顺序切换，所以一个个数着切换就能知道 ID 啦（被打
 
 ### 超大只 ——
-![OM4FU0($$L0W4WF13JTGXBP.png](../../assets/2442031780.png)
+![OM4FU0($$L0W4WF13JTGXBP.png](../../assets/blog/typecho-live2d/2442031780.png)

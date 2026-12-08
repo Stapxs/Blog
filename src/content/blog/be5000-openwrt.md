@@ -8,7 +8,7 @@ pubDate: '2026-11-14 06:33'
 updatedDate: '2026-11-14 06:33'
 ---
 
-![小米路由器 BE3000](../../assets/小米路由器BE5000.png)
+![小米路由器 BE3000](../../assets/blog/be5000-openwrt/小米路由器BE5000.png)
 
 这是一篇关于小米路由器 BE5000安装 Openwrt 的简易文档。
 ## 开始之前
@@ -26,7 +26,7 @@ updatedDate: '2026-11-14 06:33'
 
 使用 git clone 或者下载 zip 的方式下载（并解压）以下两个仓库的代码，它们将在后续用于解锁 ssh 以及刷机。
 
-![pabraginxiaomi-be5000-openwrt](../../assets/pabraginxiaomi-be5000-openwrt.png){: class=right}
+![pabraginxiaomi-be5000-openwrt](../../assets/blog/be5000-openwrt/pabraginxiaomi-be5000-openwrt.png){: class=right}
 
 https://github.com/openwrt-xiaomi/xmir-patcher
 https://github.com/pabragin/xiaomi-be5000-openwrt
@@ -38,7 +38,7 @@ https://github.com/pabragin/xiaomi-be5000-openwrt/releases
 - openwrt-airoha-an7563-xiaomi_be5000-squashfs-sysupgrade.bin
 - SHA256SUMS
 
-![Release-OpenWrt-for-BE5000](../../assets/Release-OpenWrt-for-BE5000.png){: class=right}
+![Release-OpenWrt-for-BE5000](../../assets/blog/be5000-openwrt/Release-OpenWrt-for-BE5000.png){: class=right}
 
 如果你想要下载预装了 AmneziaWG、Xray 的镜像可以选择下载：
 - openwrt-airoha-an7563-xiaomi_be5000-full-squashfs-sysupgrade.bin
@@ -47,7 +47,7 @@ https://github.com/pabragin/xiaomi-be5000-openwrt/releases
 
 至此，我们准备好了所有的用于刷机的文件，如下图。
 <br><br>
-![访达-Xiaomi-BE5000](../../assets/访达-Xiaomi-BE5000.png)
+![访达-Xiaomi-BE5000](../../assets/blog/be5000-openwrt/访达-Xiaomi-BE5000.png)
 
 ## 环境准备
 - xmir-pather 需要使用 python3 运行，你需要确保你的电脑中已经安装有 py3。
@@ -60,7 +60,7 @@ https://github.com/pabragin/xiaomi-be5000-openwrt/releases
 
 进入先前准备好的 xmir-pather 仓库目录中运行 ```run.bat```，linux 及 macOS 使用终端运行 ```run.sh```。
 
-![xmir-patcher](../../assets/xmir-patcher.png)
+![xmir-patcher](../../assets/blog/be5000-openwrt/xmir-patcher.png)
 
 在 Xiaomi MiR Patcher 工具中，我们需要使用 1、2、6 三个选项。
 
@@ -133,16 +133,16 @@ install.bat root@192.168.31.1
 将 IPV4 静态 IP 设置为 ```192.168.10.1```，子网掩码设置为 ```255.255.255.0```。
 - Windows：设置-网络和 Internet-以太网-IP 分配
 
-  ![Windows-11-IP-Config](../../assets/Windows-11-IP-Config.png)
+  ![Windows-11-IP-Config](../../assets/blog/be5000-openwrt/Windows-11-IP-Config.png)
 
 - macOS：系统设置-网络-（对应的适配器）-详细信息-TCP/IP
 
-  ![macOS-ip-config](../../assets/macOS-ip-config.png)
+  ![macOS-ip-config](../../assets/blog/be5000-openwrt/macOS-ip-config.png)
 
 - linux：我没有 linux 但是你应该知道要怎么改.png
 
 总之，如果没有意外的话，你就可以在浏览器里使用 ```http://192.168.1.1``` 打开 U-Boot 来刷写固件了！
-![u-boot-webui](../../assets/u-boot-webui.png)
+![u-boot-webui](../../assets/blog/be5000-openwrt/u-boot-webui.png)
 
 在 U-Boot 中选择我们之前准备在 ```xiaomi-be5000-openwrt/firmware/openwrt``` 中的 bin 文件开始愉快的刷机——吧。
 执行到这一步一般情况下不太会出现别的什么意外了。（除非你下错了包）
@@ -151,7 +151,7 @@ install.bat root@192.168.31.1
 
 ## 大功告成
 在设备重启完成后，你可以通过 ```http://192.168.1.1``` 打开 openwrt 后台，完成基本设置后就可以正常使用了！
-![be5000-openwrt](../../assets/be5000-openwrt.png)
+![be5000-openwrt](../../assets/blog/be5000-openwrt/be5000-openwrt.png)
 
 ## Q&A
 <details>

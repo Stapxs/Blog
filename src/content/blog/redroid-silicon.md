@@ -16,7 +16,7 @@ https://github.com/remote-android/redroid-doc
 ### 安装 ubuntu 虚拟机
 因为 redroid 只能在 ubuntu 的宿主环境下跑 …… 在 MacOS 下就得脱裤子放屁的再套一层 ubuntu 的虚拟机（恼，在本篇文章中我使用了 Parallels Desktop，当然你也可以选择用 VirtualBox 之类的。
 总之，部署虚拟机的部分就直接跳过了：
-![2024-01-02T03:06:24.png](../../assets/668697163.png)
+![2024-01-02T03:06:24.png](../../assets/blog/redroid-silicon/668697163.png)
 
 ### 准备 Docker
 - 安装 Docker
@@ -57,9 +57,9 @@ sudo docker run -itd --privileged \
 
 ### 连接 redroid
 等待容器正常启动后，你就可以使用 adb 和 scrcpy 连接它了：
-![2024-01-02T03:57:00.png](../../assets/3790785732.png)
+![2024-01-02T03:57:00.png](../../assets/blog/redroid-silicon/3790785732.png)
 如果出现 `Network is unreachable` 的错误，关闭容器回到上面开启内核功能的部分确认下是否已经启动。
 
 ### 使用虚拟机
 接下来你就可以用 adb 的方式和平常一样使用它了！
-![2024-01-02T04:12:00.png](../../assets/3609079824.png)
+![2024-01-02T04:12:00.png](../../assets/blog/redroid-silicon/3609079824.png)

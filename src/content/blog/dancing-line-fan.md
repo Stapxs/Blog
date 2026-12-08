@@ -8,7 +8,7 @@ pubDate: '2021-04-25 22:14'
 updatedDate: '2021-04-25 22:14'
 ---
 
-![bar](../../assets/46055065.jpeg)
+![bar](../../assets/blog/dancing-line-fan/46055065.jpeg)
 
 ### Unity Level 1 – The Dimensions – Part 1
 这是 SS 的第一个作品，才刚刚入坑的说，所以做的贼难看谅解啦 XD。现在回去看这玩意真的不行（x，各个方面的不行。
@@ -22,7 +22,7 @@ https://www.bilibili.com/video/av22147440
 <hr>
 
 ### Unity Level 3 – The SandStoem – Part 6
-![bar-game.png](../../assets/2814226368.png)
+![bar-game.png](../../assets/blog/dancing-line-fan/2814226368.png)
 
 满满MC风格的关卡（雾），视频里没有景深，档案是有的。
 这是 SS 在摸鱼摸鱼摸鱼期间参加的第三次联合的作品 ——，因为当时做的比较认真，打包档案还在！工程文件在迁移系统的时候丢失了呜呜 ——

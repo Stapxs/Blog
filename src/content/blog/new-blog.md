@@ -28,7 +28,7 @@ Astro 其实是一个静态页面生成框架并且恰好做了一些博客模�
 ### 零 JS 框架，岛屿架构按需加载 JS
 Astro 默认零 JS，它的构建逻辑会剥离所有客户端 JS 来避免你在开发中无意引入多余的脚本，这使得你可以很轻易的写出移动端友好并且 SEO 非常好看的站点。同时在需要动态运行的部分内容，构建期也会独立剥离按需加载 JS，让其他部分依旧保持静态。
 
-![seo-info](../../assets/seo-info.png)
+![seo-info](../../assets/blog/new-blog/seo-info.png)
 
 ### UI 框架无关
 Astro 可以混用前端框架来开发，当然本博客全都使用 React 编写，因为我想学一学 React。但最终 Astro 都会将他们汇合到一起编译成静态 HTML，同时继续继承上一点的优点进行动态加载运行时。
@@ -36,7 +36,7 @@ Astro 可以混用前端框架来开发，当然本博客全都使用 React 编�
 ### Markdown 处理器
 Astro 默认提供 Sätteri 和 Unified 两款 Markdown 处理器，它们在新增语法、改链接或代码块的输出、给元素加属性等方面都有很强的自由性，这让对 Markdown 渲染的扩展非常的自由。后者的社区生态也不错，有很多现成的插件；前者比较新（现在 Astro 默认用它），生态略差但是性能比后者更好。
 
-![Sätteri-plugins](../../assets/Satteri-plugins.png){: class=right}
+![Sätteri-plugins](../../assets/blog/new-blog/Satteri-plugins.png){: class=right}
 
 在我这，链接卡片、标题 ID、Github Alerts 语法、Kramdown 语法支持都是通过插件来支持的：
 https://github.com/Stapxs/Blog
@@ -48,7 +48,7 @@ https://github.com/Stapxs/Blog
 
 ### TUI? TUI!
 我在很早以前写了一个基于卡片和大边距圆角的主题：Border Card UI，我其实还是蛮喜欢它的 emmmm 但是在近些年特别是最近被 AI 生成式 UI 风格的攻击，我开始对这种大边距的柔性设计风格产生了一些审美疲劳；再加上以前的主题信息密度极低，所以萌生了重写主题的想法。
-![bcui](../../assets/bcui.png)
+![bcui](../../assets/blog/new-blog/bcui.png)
 
 关于之前的 BCUI 风格主题可以看这个：
 [Typecho：来一个新的主题](/archives/bcui-typecho/)
@@ -63,7 +63,7 @@ https://github.com/Stapxs/Blog
 默认的博客样式也没有分类、标签以及对应的筛选功能，再补充关于、友链之类的功能就基本上和之前一样了—— 这么一看国内的博客在社交性上还是比国外的博客更强一些（？
 
 总之这样就大功告成了！很简单是吧（？
-![new-blog](../../assets/new-blog.png)
+![new-blog](../../assets/blog/new-blog/new-blog.png)
 
 ### 迁移
 很显然—— 最麻烦的事情是迁移 😭 因为 Astro 的文章信息需要全写在 Markdown Frontmatter 里，把现有的文章处理成 markdown 文件、补充信息、微调整内容以适应新的布局顺便把新的灵感和 GPT 说—— 啊，没错我是在 GPT 改主题的同时做迁移的。
@@ -71,7 +71,7 @@ https://github.com/Stapxs/Blog
 最后，部署上 waline（一个轻量的博客评论系统）再对它的样式进行一个大刀阔斧的改，然后让 GPT 对着俩数据库迁移下已有评论（不要学我让 AI 连接生产数据库，我有备份）。总之你看，AI 还是很好用的。
 
 ## 杂货
-![bababa](../../assets/bababa.png){: class=right}
+![bababa](../../assets/blog/new-blog/bababa.png){: class=right}
 杂货铺有了，还剩下文章了 emmm 虽然但是，总之我会开始尽量多写点东西的（慌张）。工作之后生活太单一了没有那么多有意思的事情要做所以很多东西都没了更新……
 
 可能还是会主要写一些倒腾东西的文章？我不好说（瘫
