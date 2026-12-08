@@ -1,11 +1,13 @@
 /* 碎碎念（/quotes）：随机抽取、复制、自动播放、年份筛选与像素星空。
  * 数据由 quotes.astro 构建期注入 [data-quote-machine] 的 data-quotes 属性；
- * /quotes/[id] 直达页经 data-open-id 指定初始语录，加载后自动全屏展示。 */
+ * 当前语录同步到地址栏（/quotes/[id]，replaceState），
+ * 直达页再经 data-open-id 指定初始语录。 */
 
 import type { Quote } from './quotesData';
 import { play } from './scramble';
 import { motionOk, textMotionOk } from './settings';
 import { track } from './analytics';
+import { SITE_TITLE } from '../consts';
 
 const AUTO_MS = 6000;
 
@@ -153,7 +155,11 @@ function setup() {
 	cleanup?.();
 
 	const root = document.querySelector<HTMLElement>('[data-quote-machine]');
-	if (!root) return;
+	/* 排除换页幽灵层：离开碎碎念页时旧内容整棵 rest（含抽取机）会被克隆成
+	 * [data-ghost] 子树缓慢退场 —— data-ghost 打在克隆根上而非机器自身。
+	 * 若绑定到幽灵机，astro:page-load 触发的 setup 会在别的页面上随机
+	 * 抽取并把 URL 覆盖回 /quotes/[id] */
+	if (!root || root.closest('[data-ghost]')) return;
 	const machine = root;
 
 	const quotes: Quote[] = JSON.parse(machine.dataset.quotes ?? '[]');
@@ -163,7 +169,7 @@ function setup() {
 	const fromEl = machine.querySelector<HTMLElement>('[data-quote-from]')!;
 	const dateEl = machine.querySelector<HTMLElement>('[data-quote-date]')!;
 	const metaEl = machine.querySelector<HTMLElement>('[data-quote-meta]')!;
-	const counterEl = machine.querySelector<HTMLAnchorElement>('[data-quote-counter]')!;
+	const counterEl = machine.querySelector<HTMLElement>('[data-quote-counter]')!;
 	const statsEl = machine.querySelector<HTMLElement>('[data-quote-stats]')!;
 	const drawBtn = machine.querySelector<HTMLButtonElement>('[data-quote-draw]')!;
 	const copyBtn = machine.querySelector<HTMLButtonElement>('[data-quote-copy]')!;
@@ -202,9 +208,12 @@ function setup() {
 		fromEl.textContent = q.from ? `—— ${q.from}` : '';
 		dateEl.textContent = q.date.replace('-', '.');
 		counterEl.textContent = `#${String(q.id).padStart(3, '0')} / ${quotes.length}`;
-		/* counter 是当前语录的直达链接（/quotes/[id]） */
-		counterEl.href = `/quotes/${q.id}`;
-		counterEl.title = `全屏打开 #${String(q.id).padStart(3, '0')}（直达链接）`;
+		/* URL / 标签页标题同步成当前语录的直达地址（replaceState 不产生
+		 * 历史记录，刷新或直接复制地址栏即可分享当前这条） */
+		if (location.pathname !== `/quotes/${q.id}`) {
+			history.replaceState(history.state, '', `/quotes/${q.id}`);
+		}
+		document.title = `碎碎念 #${String(q.id).padStart(3, '0')} | ${SITE_TITLE}`;
 
 		if (textMotionOk()) play(textEl, { duration: 850 });
 		if (motionOk())
@@ -347,7 +356,7 @@ function setup() {
 	}
 
 	let fsPending = false;
-	/* 原生全屏优先；无用户手势（直达页自动全屏）或 iOS Safari 等不支持时
+	/* 原生全屏优先；无用户手势或 iOS Safari 等不支持时
 	 * 退回固定定位全屏，两者视觉一致 */
 	async function requestFullscreenOrFallback() {
 		if ('requestFullscreen' in machine) {
@@ -423,11 +432,10 @@ function setup() {
 	updateStats();
 	ensureLoop();
 
-	/* /quotes/[id] 直达页：展示指定语录并自动进入全屏（原生被拒则固定定位回退） */
+	/* /quotes/[id] 直达页：直接展示指定语录（不自动全屏，其余行为与 /quotes 一致） */
 	const openQuote = quotes.find((q) => q.id === Number(machine.dataset.openId));
 	if (openQuote) {
 		present(openQuote);
-		void requestFullscreenOrFallback();
 	} else {
 		draw(false); // 首条随机（不上报）
 	}

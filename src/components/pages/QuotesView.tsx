@@ -15,7 +15,7 @@ import styles from './QuotesView.module.css';
 
 interface Props {
 	quotes: Quote[];
-	/** /quotes/[id] 直达页传入：初始展示该条，前端加载后自动全屏 */
+	/** /quotes/[id] 直达页传入：初始展示该条（不自动全屏） */
 	initialId?: number;
 }
 
@@ -70,15 +70,9 @@ export default function QuotesView({ quotes, initialId }: Props) {
 							<span className={styles.ver}>v1.0</span>
 						</span>
 						<span className={styles.headRight}>
-							{/* 当前语录的直达链接（/quotes/[id]，全屏打开） */}
-							<a
-								className={styles.counter}
-								data-quote-counter
-								href={`/quotes/${initial.id}`}
-								title={`全屏打开 #${initialNo}（直达链接）`}
-							>
+							<span className={styles.counter} data-quote-counter>
 								#{initialNo} / {total}
-							</a>
+							</span>
 							<button
 								type="button"
 								className={styles.iconBtn}

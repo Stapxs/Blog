@@ -7,7 +7,7 @@ import { SITE_TITLE } from "../../consts";
 import quotesRaw from "../../content/blog/ss-ana.md?raw";
 
 /* /quotes/[id]：语录直达页。构建期渲染指定语录的初始内容（无 JS 也可读），
- * 前端加载后由 quotes.ts 自动进入全屏展示该条 */
+ * 前端加载后由 quotes.ts 直接展示该条（不自动全屏） */
 export const getStaticPaths: GetStaticPaths = async () => {
 	const quotes = parseQuotes(quotesRaw);
 	return quotes.map((q) => ({
