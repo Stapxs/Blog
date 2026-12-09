@@ -15,15 +15,11 @@ updatedDate: '2020-05-30 23:13'
 ### 比较
 意思一下的给几张图比较一下（逃
 
-![1.png](../../assets/blog/minecraft-rtx/1757630810.png)
-
-![2.png](../../assets/blog/minecraft-rtx/3560443668.png)
-
---------------------
-
-![1.png](../../assets/blog/minecraft-rtx/3280955364.png)
-
-![2.png](../../assets/blog/minecraft-rtx/3565585573.png)
+![材质漫反射 - 前](../../assets/blog/minecraft-rtx/1757630810.png)
+![材质漫反射 - 后](../../assets/blog/minecraft-rtx/3560443668.png)
+![水体玻璃反射 - 前](../../assets/blog/minecraft-rtx/3280955364.png)
+![水体玻璃反射 - 后](../../assets/blog/minecraft-rtx/3565585573.png)
+{: .carousel}
 
 ### 优点
 由于来自 RTX 的加持，所以在 Minecraft BE RTX 中有了非常显著的漫反射提升、实时光线渲染提升和环境光混合提升。
