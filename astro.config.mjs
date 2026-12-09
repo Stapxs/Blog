@@ -12,6 +12,7 @@ import { mdCarousel } from './plugins/markdown-carousel/index.mjs';
 import { headingAnchors } from './plugins/heading-anchors/index.mjs';
 import { pixelDark, pixelLight } from './plugins/shiki-pixel-themes.mjs';
 import { generatePhotosJson, PHOTOS_DIR } from './scripts/photos-exif.mjs';
+import { computeSiteVersion, writeVersionFile } from './scripts/site-version.mjs';
 
 /** @typedef {import('astro').AstroIntegration} AstroIntegration */
 /** @typedef {import('astro').AstroIntegrationLogger} AstroIntegrationLogger */
@@ -52,6 +53,12 @@ function photosExif() {
 const SITE_URL = 'https://blog.stapxs.cn';
 setLinkCardsSite(SITE_URL);
 
+// 站点版本号：命令启动时计算一次，写入 public/version.json，并经
+// vite.define 注入每个页面 —— 供前端「站点更新自动刷新」脚本比对
+// （详见 README「站点更新自动刷新」）
+const SITE_VERSION = computeSiteVersion();
+writeVersionFile(SITE_VERSION);
+
 export default defineConfig({
 	site: SITE_URL,
 	integrations: [react(), mdx(), sitemap(), photosExif(), linkCardsAssets()],
@@ -88,4 +95,10 @@ export default defineConfig({
 			},
 		},
 	],
+	vite: {
+		define: {
+			// 渲染期把版本号替换进每个页面（src/layouts/Root.astro 的 meta）
+			__SITE_VERSION__: JSON.stringify(SITE_VERSION),
+		},
+	},
 });

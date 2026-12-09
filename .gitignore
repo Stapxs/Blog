@@ -29,3 +29,6 @@ src/data/photos.json
 # 链接卡片
 .cache/
 public/link-cards/
+
+# 站点版本号（构建 / dev 启动时自动生成）
+public/version.json

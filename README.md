@@ -44,6 +44,14 @@ yarn preview
 
 构建结果输出在 `dist/` 目录，纯静态文件，放进任意静态服务器（nginx / GitHub Pages / Vercel …）即可。部署前别忘了把 `astro.config.mjs` 中的 `site` 换成你自己的域名。
 
+### > 站点更新自动刷新
+
+静态站部署后，已打开的标签页 / 被浏览器缓存的旧 HTML 不会自己变新（要手动刷新一次才生效），博客内置了一个轻量的更新检测：构建时把版本号（git 短哈希，工作区有未提交改动时附加时间戳）写进每个页面的 `<meta name="site-version">` 和 `/version.json`；前端在页面可见时每分钟（以及切回标签页、前进后退恢复时）拉取 `version.json` 比对，发现新版本就弹出提示条并自动整页刷新。
+
+相关文件：`scripts/site-version.mjs`（版本计算）、`astro.config.mjs`（注入）、`src/layouts/Root.astro`（检测脚本与提示条）、`src/styles/global.css`（提示条样式）。刷新有防循环保护：同一版本只会自动刷新一次，若刷新后拿到的还是旧页面（中间层缓存作祟）会退化为手动提示。
+
+建议在 nginx 侧配合调整缓存头（HTML 回源校验、`/_astro/` 长缓存），让「打开即最新」从根上生效，前端检测退居兜底；参考配置见 `deploy/nginx/site-cache.conf.example`。
+
 ### > 部署评论后端（Waline）
 
 博客使用 [Waline](https://waline.js.org) 作为评论系统，`deploy/waline` 提供了一份 SQLite 单机部署的 docker-compose：

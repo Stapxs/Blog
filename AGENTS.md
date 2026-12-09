@@ -23,6 +23,16 @@ which runs `astro sync && tsc --noEmit --runExternalCode`. `.astro` files are ha
 so `Astro.props` is typed; `getStaticPaths` should be annotated with the `GetStaticPaths`
 type from `astro`.
 
+## Site version / auto-reload
+
+`astro.config.mjs` computes a site version at every command start (git short sha;
+timestamp suffix if the worktree is dirty) and writes it to `public/version.json`
+(gitignored — never commit it). The version is injected into every page via
+`vite.define(__SITE_VERSION__)` (declared in `src/env.d.ts`) and read by the inline
+update-checker in `src/layouts/Root.astro`, which polls `/version.json` and
+auto-reloads on mismatch. See README「站点更新自动刷新」; recommended server cache
+headers live in `deploy/nginx/site-cache.conf.example`.
+
 ## Markdown build-time plugins
 
 Two Sätteri hast plugins enhance Markdown rendering at build time (configured in

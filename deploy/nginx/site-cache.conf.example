@@ -1,0 +1,33 @@
+# 站点缓存策略参考（示例，不建议直接 include）：
+# 把下面的 location 块合并进服务器上 blog 站点的 server { } 内，
+# root 按实际部署目录调整（服务器上 webhook 拉取 deploy 分支的目录）。
+#
+# 思路：
+#   HTML            —— 允许缓存但必须回源校验（ETag / Last-Modified 命中
+#                      返回 304），「打开即最新」从这里根治，前端更新检测
+#                      （Root.astro 的 version.json 轮询）退居兜底
+#   /_astro/        —— 构建产物文件名带内容 hash，可放心 immutable 长缓存
+#   version.json    —— 前端更新检测专用，每次部署都变，禁止任何缓存
+#
+# 若站点前面还有 CDN，请对 HTML 同样设置回源校验（或边缘不缓存 HTML），
+# 否则 CDN 的缓存会把旧页面压在浏览器前面，前端检测照样要兜底。
+
+# 带内容哈希的构建产物：内容寻址，永不变化
+location ^~ /_astro/ {
+    root /var/www/blog;
+    add_header Cache-Control "public, max-age=31536000, immutable";
+}
+
+# 更新检测版本文件：前端请求已带 no-store + 时间戳参数，这里再兜一层，
+# 防中间层不认请求头
+location = /version.json {
+    root /var/www/blog;
+    add_header Cache-Control "no-store";
+}
+
+# 其余（HTML、favicon、链接卡片图等）：缓存可以，但每次都要校验
+location / {
+    root /var/www/blog;
+    try_files $uri $uri/ $uri.html =404;
+    add_header Cache-Control "no-cache";
+}

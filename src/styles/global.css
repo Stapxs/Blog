@@ -339,3 +339,42 @@ html:not(.cursor-off) body * {
 	z-index: 9999;
 	color: rgb(var(--black));
 }
+
+/* ============ 站点更新提示条（Root.astro 内联检测脚本挂载） ============ */
+.site-upd-toast {
+	position: fixed;
+	/* 底部让出悬浮歌词条（MusicPlayer lyricBar，bottom 1.5em）的位置 */
+	bottom: 4.5em;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 9990;
+	box-sizing: border-box;
+	max-width: calc(100% - 2em);
+	padding: 0.5em 1.2em;
+	background: var(--surface);
+	border: 1px solid var(--green);
+	color: var(--fg);
+	font-size: 0.85em;
+	text-align: center;
+	box-shadow: var(--box-shadow);
+	cursor: pointer;
+	user-select: none;
+	animation: site-upd-toast-in 0.3s ease-out;
+}
+
+@keyframes site-upd-toast-in {
+	from {
+		opacity: 0;
+		transform: translate(-50%, 0.6em);
+	}
+	to {
+		opacity: 1;
+		transform: translate(-50%, 0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.site-upd-toast {
+		animation: none;
+	}
+}

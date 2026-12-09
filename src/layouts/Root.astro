@@ -48,6 +48,10 @@ interface Props {
 
 const { title, description, image, backToTop = false, toc, bare = false } =
     Astro.props;
+
+/* 站点版本号：astro.config.mjs 经 vite.define 注入，与 /version.json 同值，
+ * 供下方内联更新检测脚本比对 */
+const SITE_VERSION = __SITE_VERSION__;
 ---
 
 <!doctype html>
@@ -62,6 +66,8 @@ const { title, description, image, backToTop = false, toc, bare = false } =
             pageUrl={Astro.url.href}
             generator={Astro.generator}
         />
+        {/* 站点版本号：更新检测脚本据此与 /version.json 比对 */}
+        <meta name="site-version" content={SITE_VERSION} />
         <script is:inline>
             (function () {
                 var reduce = window.matchMedia(
@@ -523,6 +529,107 @@ const { title, description, image, backToTop = false, toc, bare = false } =
                         };
                     });
                 })();
+            })();
+        </script>
+        <script is:inline>
+            // 站点更新自动刷新：部署后旧 HTML 可能被浏览器 / 中间层缓存，
+            // 页面在可见时轮询 /version.json，与本页 meta 版本不一致则提示
+            // 并整页刷新（版本号由 astro.config.mjs 构建期注入）。
+            (function () {
+                var POLL_MS = 60000;
+                var RELOAD_DELAY = 3000;
+                var FLAG = "site-upd:";
+                var countdown = null;
+                var toast = null;
+                var reloading = false;
+
+                var currentVersion = function () {
+                    var meta = document.querySelector(
+                        'meta[name="site-version"]',
+                    );
+                    return meta ? meta.getAttribute("content") || "" : "";
+                };
+
+                var reload = function (next) {
+                    if (reloading) return;
+                    reloading = true;
+                    try {
+                        // 记录「已为该版本刷新过一次」：刷新后拿到的还是旧页
+                        // （中间层缓存作祟）时不再自动刷，退化为手动提示防循环
+                        sessionStorage.setItem(FLAG + next, "1");
+                    } catch (e) {}
+                    location.reload();
+                };
+
+                var notify = function (next, auto) {
+                    if (toast) toast.remove();
+                    window.clearTimeout(countdown);
+                    var el = document.createElement("div");
+                    el.className = "site-upd-toast";
+                    el.setAttribute("role", "status");
+                    el.textContent = auto
+                        ? "站点已更新，即将自动刷新…"
+                        : "站点已更新，点我刷新";
+                    el.addEventListener("click", function () {
+                        reload(next);
+                    });
+                    document.documentElement.appendChild(el);
+                    toast = el;
+                    if (auto)
+                        countdown = window.setTimeout(function () {
+                            reload(next);
+                        }, RELOAD_DELAY);
+                };
+
+                var check = function () {
+                    if (reloading) return;
+                    if (navigator.onLine === false) return;
+                    var current = currentVersion();
+                    if (!current) return;
+                    // no-store + 时间戳参数，双保险绕开各级缓存
+                    fetch("/version.json?t=" + Date.now(), {
+                        cache: "no-store",
+                    })
+                        .then(function (res) {
+                            return res.ok ? res.json() : null;
+                        })
+                        .then(function (data) {
+                            var next =
+                                data && typeof data.version === "string"
+                                    ? data.version
+                                    : "";
+                            if (!next || next === current) return;
+                            var reloaded;
+                            try {
+                                reloaded = !!sessionStorage.getItem(
+                                    FLAG + next,
+                                );
+                            } catch (e) {}
+                            notify(next, !reloaded);
+                            /* umami：触发站点更新自动刷新 */
+                            if (window.umami && !reloaded)
+                                window.umami.track("site_update", {
+                                    from: current,
+                                    to: next,
+                                });
+                        })
+                        .catch(function () {});
+                };
+
+                // 可见时每分钟轮询；切回前台 / bfcache 恢复立即检查；
+                // 首次加载等几秒避开 boot 入场动画
+                window.setInterval(function () {
+                    if (document.visibilityState === "visible") check();
+                }, POLL_MS);
+                document.addEventListener("visibilitychange", function () {
+                    if (document.visibilityState === "visible") check();
+                });
+                window.addEventListener("pageshow", function (e) {
+                    if (e.persisted) check();
+                });
+                window.setTimeout(function () {
+                    if (document.visibilityState === "visible") check();
+                }, 3000);
             })();
         </script>
         <Font cssVariable="--font-pixel" preload />
