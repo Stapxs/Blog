@@ -1,0 +1,153 @@
+/* ============ 文章轮播图 ============
+ * 结构由 plugins/markdown-carousel 在构建期生成：
+ * figure.md-carousel > .md-carousel-track > .md-carousel-slide*
+ * 按钮 / 图注行 / 圆点 / 计数由 src/scripts/mdCarousel.ts 客户端补齐；
+ * 无 JS 时没有控件，图注保留在 slide 内随图滚动，轨道可触屏滑动 */
+
+figure.md-carousel {
+	position: relative;
+	margin: 1.2em 0;
+}
+
+/* 轨道：无边框无底色，图片直接贴在正文背景上 */
+.md-carousel-track {
+	display: flex;
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+	overscroll-behavior-x: contain;
+}
+
+.md-carousel-track::-webkit-scrollbar {
+	display: none;
+}
+
+.md-carousel-track:focus-visible {
+	outline: 1px dashed var(--green);
+	outline-offset: -4px;
+}
+
+.md-carousel-slide {
+	flex: 0 0 100%;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	scroll-snap-align: center;
+	padding: 0.5em;
+}
+
+.md-carousel-slide img {
+	display: block;
+	width: 100%;
+	height: auto;
+	max-height: 75vh;
+	object-fit: contain;
+}
+
+/* 图注文字 */
+.md-carousel-caption {
+	color: rgb(var(--gray));
+	font-size: 0.8em;
+	line-height: 1.6;
+}
+
+.md-carousel-slide .md-carousel-caption {
+	margin-top: 0.6em;
+	text-align: center;
+}
+
+/* 底部信息行：图注左对齐，圆点 / 计数靠右 */
+.md-carousel-footer {
+	display: flex;
+	align-items: center;
+	gap: 0.8em;
+	height: 1.75em;
+	margin-top: 0.25em;
+}
+
+.md-carousel-footer .md-carousel-caption {
+	flex: 1;
+	min-width: 0;
+	text-align: left;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* 控制按钮：直接叠在图片两侧 */
+.md-carousel-btn {
+	position: absolute;
+	top: calc(50% - 1em); /* 让开底部信息行（1.75em + 0.25em margin）后对准图片中心 */
+	transform: translateY(-50%);
+	width: 2em;
+	height: 2em;
+	padding: 0;
+	border: 1px solid var(--line);
+	background: var(--surface);
+	color: rgb(var(--black));
+	font-size: 1em;
+	line-height: 1;
+	cursor: pointer;
+	transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.md-carousel-prev {
+	left: 0.75em;
+}
+
+.md-carousel-next {
+	right: 0.75em;
+}
+
+.md-carousel-btn span {
+	font-size: 1.1em;
+}
+
+.md-carousel-btn:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--green) 8%, transparent);
+	border-color: var(--green);
+	color: var(--green);
+}
+
+.md-carousel-btn:focus-visible {
+	outline: 1px dashed var(--green);
+	outline-offset: 2px;
+}
+
+.md-carousel-btn:disabled {
+	opacity: 0.3;
+	cursor: default;
+}
+
+.md-carousel-dots {
+	display: flex;
+	align-items: center;
+	gap: 0.4em;
+	flex: none;
+}
+
+.md-carousel-dot {
+	width: 9px;
+	height: 9px;
+	padding: 0;
+	border: 1px solid var(--line);
+	background: transparent;
+	cursor: pointer;
+	transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.md-carousel-dot:hover {
+	border-color: var(--green);
+}
+
+.md-carousel-dot[aria-current='true'] {
+	background: var(--green);
+	border-color: var(--green);
+}
+
+.md-carousel-dot:focus-visible {
+	outline: 1px dashed var(--green);
+	outline-offset: 2px;
+}

@@ -8,6 +8,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import { linkCards, linkCardsAssets, setLinkCardsSite } from './plugins/link-cards/index.mjs';
 import { mdAlerts } from './plugins/markdown-alerts/index.mjs';
 import { mdIal } from './plugins/markdown-ial/index.mjs';
+import { mdCarousel } from './plugins/markdown-carousel/index.mjs';
 import { headingAnchors } from './plugins/heading-anchors/index.mjs';
 import { pixelDark, pixelLight } from './plugins/shiki-pixel-themes.mjs';
 import { generatePhotosJson, PHOTOS_DIR } from './scripts/photos-exif.mjs';
@@ -58,7 +59,9 @@ export default defineConfig({
 		processor: satteri({
 			// mdAlerts 需要在最前面执行，它的内容物需要保持原样
 			// headingAnchors 先于内置 heading-ids 设好标题 id 并追加锚点
-			hastPlugins: [mdAlerts, linkCards, mdIal, headingAnchors],
+			// mdCarousel 必须在 mdIal 之前：段尾块级 IAL（{: .carousel}）
+			// 不能被 mdIal 当作图片的行内 IAL 吃掉
+			hastPlugins: [mdAlerts, linkCards, mdCarousel, mdIal, headingAnchors],
 		}),
 		/* 代码高亮 */
 		syntaxHighlight: 'shiki',

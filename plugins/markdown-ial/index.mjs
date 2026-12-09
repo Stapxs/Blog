@@ -23,11 +23,12 @@ const CURLY_SINGLE = /[‘’]/g;
 
 /**
  * 解析 IAL 内容：空白分隔的 `.class` / `#id` / `key="value"` / `key=value` / `key`
+ * （导出复用：markdown-carousel 的块级 IAL 也用它解析）
  * @param {string} body
  * @returns {{ className: string[], id?: string } & Record<string, string> | null}
  * 无任何有效属性或语法坏时返回 null（整体按字面文本处理）
  */
-function parseIAL(body) {
+export function parseIAL(body) {
 	const s = body.replace(CURLY_QUOTES, '"').replace(CURLY_SINGLE, "'").trim();
 	/** @type {Record<string, any>} */
 	const attrs = { className: [] };

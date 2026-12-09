@@ -14,6 +14,7 @@ import WelcomeGate from "../components/WelcomeGate.astro";
 import "../styles/global.css";
 import "../styles/link-cards.css";
 import "../styles/md-alerts.css";
+import "../styles/md-carousel.css";
 import "../styles/code-blocks.css";
 import "../styles/article.css";
 
@@ -668,6 +669,7 @@ const { title, description, image, backToTop = false, toc, bare = false } =
         import { initPhotoLightbox } from "../scripts/photoLightbox";
         import { initPhotosWall } from "../scripts/photosWall";
         import { initCodeBlocks } from "../scripts/codeBlocks";
+        import { initMdCarousel } from "../scripts/mdCarousel";
         import { initToc } from "../scripts/toc";
         import { initWelcomeGate } from "../scripts/welcomeGate";
         import { initSettings, textMotionOk } from "../scripts/settings";
@@ -1150,6 +1152,9 @@ const { title, description, image, backToTop = false, toc, bare = false } =
         /* 代码块复制按钮 */
         initCodeBlocks();
         document.addEventListener("astro:after-swap", initCodeBlocks);
+        /* 文章轮播图 */
+        initMdCarousel();
+        document.addEventListener("astro:after-swap", initMdCarousel);
         /* 文章目录 */
         initToc();
         document.addEventListener("astro:after-swap", initToc);
