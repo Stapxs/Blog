@@ -10,20 +10,6 @@
 
 [**🌎 访问博客**](https://blog.stapxs.cn)  |  [**📦️ 获取源码**](https://github.com/Stapxs/Blog)  |  [**💬 反馈问题**](https://github.com/Stapxs/Blog/issues/new)
 
-## 🧭 页面一览
-
-| 路径 | 页面 |
-| -------------- | ------------------ |
-| `/` | 文章列表（分页） |
-| `/archives/[slug]` | 文章页 |
-| `/category` `/tags` | 分类 / 标签 |
-| `/search` | 搜索 |
-| `/photos` | 相簿 |
-| `/friends` | 友链 |
-| `/about` | 关于 |
-| `/env` | 站点信息（`cat .env`） |
-| `/rss.xml` | RSS 订阅 |
-
 ## 🚀 快速使用
 
 ### > 环境要求
@@ -108,6 +94,21 @@ comments: true                     # 可选，false = 禁用评论区
 内置排版类定义在 `src/styles/article.css`，对所有文章生效：
 
 - `right` —— 图片右浮动（宽 40%、左侧留白 2em；窄屏自动回到全宽文档流）
+
+### > 图片轮播
+
+`.md` 正文里把多张图片写在同一个段落（每行一张），段尾跟一个 `{: .carousel}` 标记即可转成轮播图（构建期由 `plugins/markdown-carousel` 处理）：
+
+```markdown
+![第一张的说明](./a.png)
+![第二张的说明](./b.png)
+{: .carousel}
+```
+
+- 图片 alt 非空时会显示为该张图的说明小字；留空 alt 则不显示
+- 至少两张图片才生效；段落里混入文字 / 其他元素时构建期会告警并保留原段落
+- 样式与交互：横向 scroll-snap 轨道 + 左右按钮 / 圆点（`src/scripts/mdCarousel.ts` 客户端补齐），支持触摸滑动、键盘 ←→（聚焦轨道后）与系统「减弱动态效果」偏好
+- 无 JS 时图片仍可横向滑动查看（渐进增强）
 
 ### > 添加照片
 
