@@ -1,14 +1,10 @@
-# 手动触发的「类型检查 + 构建 + 部署」流水线：
-#   仓库页 → Actions → 检查与构建 → Run workflow
-# 构建产物（dist/ 内容）以单提交强推到 deploy 分支（不保留历史），
-# 推送成功后 POST 通知站点触发自动更新。
 name: 检查与构建
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: write # 推送 deploy 分支需要写权限
+  contents: write
 
 jobs:
   build:
@@ -33,15 +29,13 @@ jobs:
       - name: 安装依赖
         run: yarn install --frozen-lockfile
 
-      - name: 类型检查（tsc + Astro content mapper）
+      - name: 类型检查
         run: yarn typecheck
 
       - name: 构建静态文件
         run: yarn clean-cache:all && yarn build
 
-      # dist/ 已被 .gitignore 忽略，在其中重新 git init 不影响外层仓库；
-      # 每次都是全新的单提交并 --force 覆盖远端，deploy 分支不保留历史。
-      - name: 推送到 deploy 分支（单提交、不保留历史）
+      - name: 推送到 deploy 分支
         run: |
           cd dist
           git init
@@ -53,8 +47,15 @@ jobs:
           git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git push --force origin deploy
 
-      # 通知站点拉取 deploy 分支并自动更新；token 请求头来自 secrets.update_token。
-      - name: 通知站点自动更新
+  notify:
+    name: 通知站点自动更新
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: POST auto-update
         run: |
           curl -sS -X POST https://api.stapxs.cn/inner/blog/update \
             -H "X-Update-Token: ${{ secrets.update_token }}" \
