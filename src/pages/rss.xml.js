@@ -35,6 +35,24 @@ function renderFeedImages(html, articleUrl, post) {
 	});
 }
 
+/**
+ * Degrade link cards (<a class="lc …"> built by plugins/link-cards, with
+ * cover / avatar images and nested spans) to plain links. Card images break
+ * RSS reader layouts, so only the link — labelled with the card title —
+ * survives into the feed.
+ */
+function simplifyLinkCards(html) {
+	// 卡片由 plugins/link-cards 的 buildCard 生成、hast 序列化输出，
+	// 属性恒为双引号且卡片内不含嵌套 <a>（HTML 本就禁止），非贪婪匹配安全。
+	return html.replace(/<a\s[^>]*\bclass="lc[\s"][^>]*>[\s\S]*?<\/a>/g, (card) => {
+		const href = card.match(/\bhref="([^"]*)"/)?.[1];
+		if (!href) return card;
+		const title = card.match(/<span\s+class="lc-title">([\s\S]*?)<\/span>/)?.[1]?.trim();
+		// 标题文本在源 HTML 中已转义，直接嵌入无需再转义
+		return `<a href="${href}">${title || href}</a>`;
+	});
+}
+
 function absolutizeHtmlUrls(html, articleUrl) {
 	return html.replace(/\b(href|src|poster)=(['"])(.*?)\2/gi, (attribute, name, quote, value) => {
 		const url = value.trim();
@@ -72,7 +90,9 @@ export async function GET(context) {
 				link,
 				pubDate: post.data.pubDate,
 				description: post.data.description,
-				content: content ? absolutizeHtmlUrls(renderFeedImages(content, articleUrl, post), articleUrl) : undefined,
+				content: content
+					? absolutizeHtmlUrls(renderFeedImages(simplifyLinkCards(content), articleUrl, post), articleUrl)
+					: undefined,
 				categories: [post.data.category, ...post.data.tags],
 				author: post.data.author,
 				commentsUrl: articleUrl,
