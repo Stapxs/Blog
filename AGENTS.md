@@ -35,13 +35,14 @@ headers live in `deploy/nginx/site-cache.conf.example`.
 
 ## Markdown build-time plugins
 
-Two Sätteri hast plugins enhance Markdown rendering at build time (configured in
-`astro.config.mjs` under `markdown.processor`):
+Sätteri hast plugins enhance Markdown rendering at build time (configured in
+`astro.config.mjs` under `markdown.processor`); the author-facing syntax for all
+of them is documented in `docs/custom-components.md`:
 
 - `plugins/link-cards` — GitHub repo / Bilibili video links alone on their line
-  become link cards (see README「链接卡片」).
+  become link cards.
 - `plugins/markdown-alerts` — GitHub Alerts syntax (`> [!NOTE]` etc.) becomes
-  styled callouts (see README「GitHub Alerts」).
+  styled callouts.
 
 Things to know:
 

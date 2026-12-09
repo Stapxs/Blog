@@ -87,36 +87,9 @@ comments: true                     # 可选，false = 禁用评论区
 
 其中 `hidden: true` 的文章在列表 / 归档 / 搜索 / RSS / 直链全部不可见，可以放心当草稿用；`music` 会在文章页日期行下方显示一个网易云播放条；`comments: false` 会在文章页禁用评论区（构建期直接不渲染）。
 
-### > 图片排版（IAL 属性语法）
+### > 文章自定义组件
 
-`.md` 正文里可以用 Kramdown 风格的行内属性列表给图片 / 链接附加 class、id 或内联样式（构建期由 `plugins/markdown-ial` 处理）：
-
-```markdown
-![图片](./a.png){: class=right}
-![图片](./a.png){: .rounded #hero-img style="width:120px"}
-[链接](/about/){: .btn}
-```
-
-`.mdx` 会先按 MDX/JSX 语法解析，不能使用 `{:` IAL；需要给图片或链接添加属性时，请使用 MDX 支持的 JSX 属性语法。
-
-内置排版类定义在 `src/styles/article.css`，对所有文章生效：
-
-- `right` —— 图片右浮动（宽 40%、左侧留白 2em；窄屏自动回到全宽文档流）
-
-### > 图片轮播
-
-`.md` 正文里把多张图片写在同一个段落（每行一张），段尾跟一个 `{: .carousel}` 标记即可转成轮播图（构建期由 `plugins/markdown-carousel` 处理）：
-
-```markdown
-![第一张的说明](./a.png)
-![第二张的说明](./b.png)
-{: .carousel}
-```
-
-- 图片 alt 非空时会显示为该张图的说明小字；留空 alt 则不显示
-- 至少两张图片才生效；段落里混入文字 / 其他元素时构建期会告警并保留原段落
-- 样式与交互：横向 scroll-snap 轨道 + 左右按钮 / 圆点（`src/scripts/mdCarousel.ts` 客户端补齐），支持触摸滑动、键盘 ←→（聚焦轨道后）与系统「减弱动态效果」偏好
-- 无 JS 时图片仍可横向滑动查看（渐进增强）
+博客内置了一组文章自定义组件语法：图片排版属性（IAL）、图片轮播、链接卡片（GitHub / B 站 / 站内文章）、GitHub Alerts 提示框、标题锚点等。写法示例与生效条件见 [docs/custom-components.md](docs/custom-components.md)。
 
 ### > 添加照片
 
