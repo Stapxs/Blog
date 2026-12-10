@@ -7,9 +7,11 @@ import { track } from './analytics';
 import { syncOverlaySize } from './overlay';
 import {
     applyCursorPref,
+    applyPixelFontPref,
     applyThemePref,
     cursorOn,
     motionOk,
+    pixelFontOn,
     readThemePref,
     textMotionOk,
     writeMotionPref,
@@ -161,6 +163,11 @@ const SETTING_GROUPS: Array<{
         attr: 'gate-cursor',
         read: () => (cursorOn() ? 'on' : 'off'),
     },
+    {
+        ds: 'gateFont',
+        attr: 'gate-font',
+        read: () => (pixelFontOn() ? 'on' : 'off'),
+    },
 ];
 
 const asSwitch = (v: string): SwitchPref => (v === 'off' ? 'off' : 'on');
@@ -168,6 +175,7 @@ const SETTING_APPLY: Record<string, (value: string) => void> = {
     'gate-theme': (v) => applyThemePref(v as ThemePref),
     'gate-motion': (v) => writeMotionPref(asSwitch(v)),
     'gate-cursor': (v) => applyCursorPref(asSwitch(v)),
+    'gate-font': (v) => applyPixelFontPref(asSwitch(v)),
 };
 
 const toDsKey = (attr: string) =>

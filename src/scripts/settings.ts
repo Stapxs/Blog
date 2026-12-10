@@ -8,6 +8,7 @@
 export const MOTION_KEY = 'text-motion';
 export const THEME_KEY = 'theme';
 export const CURSOR_KEY = 'cursor';
+export const PIXEL_FONT_KEY = 'pixel-font';
 
 export type ThemePref = 'light' | 'dark' | 'system';
 export type SwitchPref = 'on' | 'off';
@@ -95,10 +96,24 @@ export function applyCursorPref(state: SwitchPref) {
     writeSwitchPref(CURSOR_KEY, state);
 }
 
+/* ============ 像素字体 ============ */
+/* font-off 类在 global.css 里把 --font-pixel 覆盖成系统字体栈，
+ * 全站 font-family: var(--font-pixel) 的地方一起生效 */
+export const pixelFontOn = () => switchOn(PIXEL_FONT_KEY);
+
+export function applyPixelFontPref(state: SwitchPref) {
+    document.documentElement.classList.toggle('font-off', state === 'off');
+    writeSwitchPref(PIXEL_FONT_KEY, state);
+}
+
 /* ============ 初始化 ============ */
 export function initSettings() {
     const syncCursor = () =>
         document.documentElement.classList.toggle('cursor-off', !cursorOn());
+    const syncFont = () =>
+        document.documentElement.classList.toggle('font-off', !pixelFontOn());
     syncCursor();
+    syncFont();
     document.addEventListener('astro:after-swap', syncCursor);
+    document.addEventListener('astro:after-swap', syncFont);
 }

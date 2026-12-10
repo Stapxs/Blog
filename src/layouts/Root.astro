@@ -98,6 +98,12 @@ const SITE_VERSION = __SITE_VERSION__;
                         document.documentElement.classList.add("cursor-off");
                 } catch (e) {}
 
+                try {
+                    // 像素字体开关（基本设置卡；键名与 scripts/settings.ts 一致）
+                    if (localStorage.getItem("pixel-font") === "off")
+                        document.documentElement.classList.add("font-off");
+                } catch (e) {}
+
                 if (!window.__bootPlayed && !reduce && textMotion) {
                     if (gateOpen) {
                         window.__bootPending = true;

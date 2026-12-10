@@ -64,9 +64,6 @@
                         </div>
                         <!-- 确认回执：替代按钮组显示（文本由脚本写入） -->
                         <p class="doneNote" data-gate-done-note></p>
-                        <p class="note">
-                            你可以随时通过页脚的齿轮图标重新打开这个窗口。
-                        </p>
                     </div>
                 </section>
                 <section
@@ -167,6 +164,34 @@
                                 </button>
                             </div>
                         </div>
+                        <div class="setting">
+                            <div class="settingText">
+                                <span class="settingName">像素字体</span>
+                                <span class="settingDesc">
+                                    全站的像素风字体，关闭后改用系统字体
+                                </span>
+                            </div>
+                            <div
+                                class="options"
+                                role="group"
+                                aria-label="像素字体"
+                            >
+                                <button
+                                    type="button"
+                                    class="option"
+                                    data-gate-font="on"
+                                >
+                                    开启
+                                </button>
+                                <button
+                                    type="button"
+                                    class="option"
+                                    data-gate-font="off"
+                                >
+                                    关闭
+                                </button>
+                            </div>
+                        </div>
                         <div class="actions">
                             <button
                                 type="button"
@@ -181,6 +206,9 @@
                     </div>
                 </section>
             </div>
+            <p class="note" data-gate-scramble>
+                你可以随时通过页脚的齿轮图标重新打开这个窗口。
+            </p>
         </div>
     </div>
 </div>
@@ -438,7 +466,8 @@
     }
 
     .note {
-        margin: 1em 0 0;
+        /* 位于两卡片下方（.wrap 的 gap 之上），稍向卡片收拢 */
+        margin: -0.6em 0 0;
         color: rgb(var(--gray));
         font-size: 0.78em;
     }
