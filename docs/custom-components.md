@@ -60,6 +60,7 @@ https://www.bilibili.com/video/BV1xx411c7mD
 | -------------- | ---------------------------------------------------------------- |
 | GitHub 仓库 | `https://github.com/<owner>/<repo>` |
 | GitHub Release | `https://github.com/<owner>/<repo>/releases`（最新）或 `…/releases/tag/<tag>`（指定版本） |
+| GitHub Gist | `https://gist.github.com/<owner>/<id>` |
 | 哔哩哔哩视频 | `https://www.bilibili.com/video/BV…`（或 `av…` 号） |
 | 站内文章 | 指向本站已知文章的 `/archives/<slug>` 直链，链接文字会作为卡片标题 |
 

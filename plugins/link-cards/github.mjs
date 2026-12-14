@@ -1,5 +1,5 @@
 /**
- * GitHub 仓库链接卡片数据
+ * GitHub 仓库 / Release / Gist 链接卡片数据
  */
 import { fetchCardAsset } from './assets.mjs';
 import { cached } from './cache.mjs';
@@ -35,6 +35,18 @@ export function matchGitHubReleases(href) {
 		repo: m[2],
 		tag: m[3] ? decodeURIComponent(m[3]) : null,
 	};
+}
+
+/**
+ * 匹配 GitHub Gist 链接（gists/[0-9a-fA-F]+，旧版纯数字 id 也兼容）
+ * @param {string} href
+ * @returns {{ owner: string, id: string } | null}
+ */
+export function matchGist(href) {
+	const m = href?.match(
+		/^https?:\/\/gist\.github\.com\/([A-Za-z0-9_.-]+)\/([0-9a-fA-F]+)\/?$/,
+	);
+	return m ? { owner: m[1], id: m[2] } : null;
 }
 
 /** @typedef {{ type: 'gh', name: string, desc: string | null, icon: string | null, cover: string | null }} CardData */
@@ -139,9 +151,6 @@ export function fetchGitHubReleaseCard(r) {
 		const release = await api.json();
 		if (!release?.tag_name) throw new Error('GitHub API 返回异常');
 
-		// 解析 tag 指向的 commit hash（轻量/附注 tag 都能解出）
-		const sha = await resolveCommitSha(r, release.tag_name);
-
 		// 头像复用 owner 的 GitHub 头像（与仓库卡一致），releases 页面无独立封面
 		const icon = await fetchCardAsset(
 			`https://github.com/${r.owner}.png`,
@@ -154,7 +163,7 @@ export function fetchGitHubReleaseCard(r) {
 			name:
 				(typeof release.name === 'string' && release.name.trim()) ||
 				release.tag_name,
-			desc: releaseDesc(release, sha),
+			desc: `release · ${r.owner}/${r.repo}`,
 			icon,
 			cover: null,
 		};
@@ -162,44 +171,47 @@ export function fetchGitHubReleaseCard(r) {
 }
 
 /**
- * 解析 tag 指向的 commit hash（拿不到时返回 null，不影响成卡）
- * @param {{ owner: string, repo: string }} r
- * @param {string} tag
- * @returns {Promise<string | null>}
+ * 抓取 GitHub Gist 卡片数据
+ * 标题：<owner>/<第一个文件名>；副标题：gist · <发布日期>
+ * @param {{ owner: string, id: string }} g
+ * @returns {Promise<CardData | null>} null = gist 不存在 / 私密（匿名不可见）→ 保留普通链接
  */
-async function resolveCommitSha(r, tag) {
-	try {
-		const api = await fetch(
-			`https://api.github.com/repos/${r.owner}/${r.repo}/commits/${encodeURIComponent(tag)}`,
-			{ headers: ghHeaders(), signal: AbortSignal.timeout(20_000) },
+export function fetchGistCard(g) {
+	return cached(`gist:${g.owner}/${g.id.toLowerCase()}`, async () => {
+		const api = await fetch(`https://api.github.com/gists/${g.id}`, {
+			headers: ghHeaders(),
+			signal: AbortSignal.timeout(20_000),
+		});
+		if (api.status === 404 || api.status === 301 || api.status === 451) {
+			console.warn(
+				`[link-cards] GitHub gist 不可用（HTTP ${api.status}）：${g.owner}/${g.id}`,
+			);
+			return null;
+		}
+		if (!api.ok) throw new Error(ghApiError(api.status));
+		const gist = await api.json();
+
+		// 多文件 gist 取第一个文件名（单文件即其本身）
+		const filename = Object.keys(gist?.files ?? {})[0];
+		if (!filename) throw new Error('GitHub API 返回异常');
+
+		// 头像复用 owner 的 GitHub 头像（与仓库卡一致）
+		const icon = await fetchCardAsset(
+			`https://github.com/${g.owner}.png`,
+			`gh-${g.owner.toLowerCase()}-avatar`,
+			{ kind: 'avatar' },
 		);
-		if (!api.ok) return null;
-		const commit = await api.json();
-		return typeof commit?.sha === 'string' ? commit.sha : null;
-	} catch {
-		return null;
-	}
-}
 
-/**
- * 副标题：发布时间 · 分支 · 短 hash
- * @param {any} release
- * @param {string | null} sha
- * @returns {string | null}
- */
-function releaseDesc(release, sha) {
-	const parts = [];
-	if (release.published_at) parts.push(release.published_at.slice(0, 10));
-
-	const branch =
-		typeof release.target_commitish === 'string'
-			? release.target_commitish.trim()
-			: '';
-	// 若 target_commitish 本身就是完整 SHA，就不重复展示（交给下面的短 hash）
-	if (branch && !/^[0-9a-f]{40}$/i.test(branch)) parts.push(branch);
-
-	if (sha) parts.push(sha.slice(0, 7));
-	return parts.length ? parts.join(' · ') : null;
+		const date =
+			typeof gist.created_at === 'string' ? gist.created_at.slice(0, 10) : null;
+		return {
+			type: 'gh',
+			name: `${gist.owner?.login ?? g.owner}/${filename}`,
+			desc: date ? `gist · ${date}` : 'gist',
+			icon,
+			cover: null,
+		};
+	});
 }
 
 /**

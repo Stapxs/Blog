@@ -11,8 +11,10 @@ import { fileURLToPath } from 'node:url';
 import {
 	matchGitHub,
 	matchGitHubReleases,
+	matchGist,
 	fetchGitHubCard,
 	fetchGitHubReleaseCard,
+	fetchGistCard,
 } from './github.mjs';
 import { matchBilibili, fetchBilibiliCard } from './bilibili.mjs';
 import { ASSET_DIR } from './assets.mjs';
@@ -217,9 +219,11 @@ export const linkCards = {
 			}
 			const gh = matchGitHub(href);
 			const ghRel = gh ? null : matchGitHubReleases(href);
-			const bili = gh || ghRel ? null : matchBilibili(href);
-			const internal = gh || ghRel || bili ? null : matchInternal(href);
-			if (!gh && !ghRel && !bili && !internal) return;
+			const gist = gh || ghRel ? null : matchGist(href);
+			const bili = gh || ghRel || gist ? null : matchBilibili(href);
+			const internal =
+				gh || ghRel || gist || bili ? null : matchInternal(href);
+			if (!gh && !ghRel && !gist && !bili && !internal) return;
 
 			const idx = ctx.indexOf(node);
 			if (idx === undefined || !aloneOnLine(p, idx)) {
@@ -235,6 +239,8 @@ export const linkCards = {
 						? await fetchGitHubCard(gh)
 						: ghRel
 						? await fetchGitHubReleaseCard(ghRel)
+						: gist
+						? await fetchGistCard(gist)
 						: await fetchBilibiliCard(bili);
 			} catch (err) {
 				// 无缓存可回退的抓取失败：保留原始链接
