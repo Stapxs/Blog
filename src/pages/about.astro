@@ -10,20 +10,90 @@ import { SITE_TITLE } from "../consts";
     import { play } from "../scripts/scramble";
     import { textMotionOk } from "../scripts/settings";
 
+    const DEVICE_REFRESH_MS = 30_000;
+    let deviceTimer: number | undefined;
+
+    async function loadDeviceReadings() {
+        const readings = document.querySelectorAll<HTMLElement>("[data-device-entity]");
+        await Promise.allSettled(Array.from(readings, async (reading) => {
+            const entityId = reading.dataset.deviceEntity;
+            if (!entityId) return;
+            try {
+                const response = await fetch(`https://api.stapxs.cn/inner/home/${entityId}`, {
+                    signal: AbortSignal.timeout(10_000),
+                });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const entity = await response.json();
+                const state = String(entity.state ?? "");
+                const kind = reading.dataset.deviceKind;
+                const label = reading.dataset.deviceLabel ?? "状态";
+
+                if (kind === "number") {
+                    const value = Number(state);
+                    const valueNode = reading.querySelector<HTMLElement>("[data-device-value]");
+                    const valid = state.trim() !== "" && Number.isFinite(value);
+                    reading.hidden = false;
+                    reading.dataset.status = valid ? "ok" : "unavailable";
+                    if (valueNode) {
+                        valueNode.textContent = valid
+                            ? `${value}${entity.attributes?.unit_of_measurement ? ` ${entity.attributes.unit_of_measurement}` : ""}`
+                            : "--";
+                    }
+                    reading.title = valid ? `${label}：${valueNode?.textContent}` : `${label}：暂不可用`;
+                    reading.setAttribute("aria-label", reading.title);
+                    return;
+                }
+
+                const enabled = kind === "focus"
+                    ? state.toLowerCase() === "on"
+                    : ["charging", "on", "true"].includes(state.toLowerCase());
+                reading.hidden = !enabled;
+                reading.title = label;
+                reading.setAttribute("aria-label", label);
+            } catch {
+                if (reading.dataset.deviceKind === "number") {
+                    reading.hidden = false;
+                    reading.dataset.status = "unavailable";
+                    const valueNode = reading.querySelector<HTMLElement>("[data-device-value]");
+                    if (valueNode) valueNode.textContent = "--";
+                    reading.title = `${reading.dataset.deviceLabel}：暂不可用`;
+                    reading.setAttribute("aria-label", reading.title);
+                } else {
+                    reading.hidden = true;
+                }
+            }
+        }));
+    }
+
+    function startDeviceRefresh() {
+        if (deviceTimer !== undefined || !document.querySelector("[data-device-entity]")) return;
+        void loadDeviceReadings();
+        deviceTimer = window.setInterval(() => void loadDeviceReadings(), DEVICE_REFRESH_MS);
+    }
+
+    function stopDeviceRefresh() {
+        if (deviceTimer === undefined) return;
+        window.clearInterval(deviceTimer);
+        deviceTimer = undefined;
+    }
+
+    startDeviceRefresh();
+    document.addEventListener("astro:after-swap", () => {
+        stopDeviceRefresh();
+        startDeviceRefresh();
+    });
+
     const HELLO_API =
         "https://api.stapxs.cn/inner/home/sensor.lin_xiao_huai_de_macbook_pro_frontmost_app";
     const STEAM_API = "https://api.stapxs.cn/steam/status";
     const REFRESH_S = 30;
 
     let lastRun = 0;
-    let lastState = "";
     let appPart: { state: string; time: string } | null = null;
     let steamPart: { online: boolean; game: string | null } | null = null;
 
     async function loadHello() {
-        const el = document.querySelector<HTMLElement>(
-            "#about-hello [data-hello-text]",
-        );
+        const el = document.querySelector<HTMLElement>("#about-hello");
         if (!el) return;
         if (Date.now() - lastRun < 1000) return;
         lastRun = Date.now();
@@ -32,95 +102,59 @@ import { SITE_TITLE } from "../consts";
 
         const [ha, steam] = await Promise.allSettled([
             fetch(HELLO_API, { signal: AbortSignal.timeout(10_000) }).then(
-                (r) => r.json(),
+                (r) => {
+                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                    return r.json();
+                },
             ),
             fetch(STEAM_API, { signal: AbortSignal.timeout(10_000) }).then(
-                (r) => r.json(),
+                (r) => {
+                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                    return r.json();
+                },
             ),
         ]);
 
-        if (ha.status === "fulfilled" && ha.value?.state) {
-            /* last_updated 是 UTC ISO 串，转本地时间只取时分 */
-            const t = new Date(ha.value.last_updated);
-            const hh = String(t.getHours()).padStart(2, "0");
-            const mm = String(t.getMinutes()).padStart(2, "0");
-            appPart = { state: ha.value.state, time: `${hh}:${mm}` };
+        const appState = ha.status === "fulfilled" ? ha.value?.state : undefined;
+        if (typeof appState === "string" && appState.trim() && !["unknown", "unavailable"].includes(appState.toLowerCase())) {
+            const t = new Date(ha.status === "fulfilled" ? ha.value.last_updated : "");
+            const time = Number.isNaN(t.getTime()) ? "" : t.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            appPart = { state: appState, time };
+        } else {
+            appPart = null;
         }
-        if (steam.status === "fulfilled" && steam.value?.data) {
-            const d = steam.value.data;
-            steamPart = {
-                online: d.personastate !== 0,
-                game: d.gameextrainfo ?? null,
-            };
-        }
+        const steamData = steam.status === "fulfilled" ? steam.value?.data : undefined;
+        steamPart = typeof steamData?.personastate === "number" ? {
+            online: steamData.personastate !== 0,
+            game: typeof steamData.gameextrainfo === "string" ? steamData.gameextrainfo : null,
+        } : null;
         loading = false;
         countdown = REFRESH_S;
         renderCountdown();
 
-        if (!appPart && !steamPart) return;
-
-        const plain = `${
-            appPart ? `小槐正在使用 ${appPart.state}（${appPart.time}）` : ""
-        }${
-            steamPart
-                ? `${appPart ? "，" : ""}Steam ${
-                      steamPart.online ? "在线" : "不在线"
-                  }${
-                      steamPart.online
-                          ? `，${
-                                steamPart.game
-                                    ? `正在玩 ${steamPart.game}`
-                                    : "但是什么都没玩儿"
-                            }`
-                          : ""
-                  }`
-                : ""
-        }`;
-        if (plain === lastState) return;
-        lastState = plain;
-
-        const colorSpan = (
-            text: string,
-            color: string,
-            small = false,
-        ) => {
-            const s = document.createElement("span");
-            s.textContent = text;
-            s.style.color = color;
-            if (small) s.style.fontSize = "0.85em";
-            return s;
+        // 路由切换后只更新本次请求对应的卡片。
+        if (!el.isConnected) return;
+        const updateText = (selector: string, text: string, color: string) => {
+            const target = el.querySelector<HTMLElement>(selector);
+            if (!target) return;
+            target.style.color = color;
+            if (target.dataset.plainText === text) return;
+            target.dataset.plainText = text;
+            target.textContent = text;
+            if (textMotionOk()) play(target, { duration: 800 });
         };
-        const graySpan = (text: string, small = false) =>
-            colorSpan(text, "rgb(var(--gray))", small);
-        const yellowSpan = (text: string) =>
-            colorSpan(text, "var(--yellow)");
-        el.replaceChildren();
-        if (appPart) {
-            el.append("小槐正在使用 ");
-            el.append(yellowSpan(appPart.state));
-            el.append(" ");
-            el.append(graySpan(`（${appPart.time}）`, true));
-        }
-        if (steamPart) {
-            el.append(`${appPart ? "，" : ""}Steam `);
-            if (steamPart.online) {
-                const s = document.createElement("span");
-                s.textContent = "在线";
-                s.style.color = "var(--green)";
-                el.append(s);
-                if (steamPart.game) {
-                    el.append("，正在玩 ");
-                    el.append(yellowSpan(steamPart.game));
-                } else {
-                    el.append("，");
-                    el.append(graySpan("但是什么都没玩儿"));
-                }
-            } else {
-                el.append(graySpan("不在线"));
-            }
-        }
-
-        if (textMotionOk()) play(el, { duration: 800 });
+        updateText("[data-app-text]", appPart?.state ?? "--", appPart ? "var(--yellow)" : "rgb(var(--gray))");
+        const timeEl = el.querySelector<HTMLElement>("[data-app-time]");
+        if (timeEl) timeEl.textContent = appPart?.time ? `（${appPart.time}）` : "";
+        const steamText = steamPart
+            ? steamPart.online
+                ? steamPart.game ? `正在玩 ${steamPart.game}` : "在线，但是什么都没玩儿"
+                : "不在线"
+            : "--";
+        const steamColor = steamPart?.online
+            ? steamPart.game ? "var(--yellow)" : "var(--green)"
+            : "rgb(var(--gray))";
+        updateText("[data-steam-text]", steamText, steamColor);
     }
 
     let countdown = REFRESH_S;
@@ -164,7 +198,6 @@ import { SITE_TITLE } from "../consts";
             stopTimer();
             return;
         }
-        lastState = "";
         renderCountdown();
         void loadHello();
         startTimer();

@@ -2,34 +2,31 @@
 
 /* ===== 身份卡 ===== */
 .card {
-	display: flex;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.4fr);
 	align-items: center;
-	gap: 1.2em;
-	padding: 1em;
+	gap: 0.65em 1em;
+	margin-top: 0.6em;
+	padding: 0.9em 1em;
 	border: 1px solid var(--line);
+	background: var(--surface);
+	line-height: 1.4;
 }
 
 .avatar {
-	flex: none;
-	width: 4.8em;
-	height: 4.8em;
+	grid-row: 1 / 3;
+	width: 4.2em;
+	height: 4.2em;
+	object-fit: cover;
 	box-sizing: border-box;
 	border: 1px solid var(--line);
 }
 
 .profile {
-	flex: 1;
 	min-width: 0;
 	display: flex;
 	flex-direction: column;
-	gap: 0.3em;
-}
-
-.nameRow {
-	display: flex;
-	align-items: baseline;
-	flex-wrap: wrap;
-	gap: 0.6em;
+	gap: 0.25em;
 }
 
 .name {
@@ -39,14 +36,22 @@
 
 .sign {
 	color: rgb(var(--gray));
+	font-size: 0.85em;
+}
+
+.contacts {
+	display: grid;
+	gap: 0.35em;
+	min-width: 0;
+	font-size: 0.85em;
 }
 
 .mailRow {
-	display: flex;
+	display: grid;
+	grid-template-columns: 4ch minmax(0, 1fr);
 	align-items: baseline;
 	gap: 0.6em;
 	min-width: 0;
-	flex-wrap: wrap;
 }
 
 .mailRow a {
@@ -54,10 +59,35 @@
 }
 
 .socialRow {
+	grid-column: 2 / -1;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.6em;
-	margin-top: 0.2em;
+	gap: 0.3em 0.85em;
+	font-size: 0.85em;
+}
+
+@media (max-width: 700px) {
+	.card {
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 0.7em 0.8em;
+		padding: 0.8em;
+	}
+
+	.avatar {
+		grid-row: auto;
+		width: 3.6em;
+		height: 3.6em;
+	}
+
+	.contacts,
+	.socialRow {
+		grid-column: 1 / -1;
+	}
+
+	.contacts {
+		padding-top: 0.65em;
+		border-top: 1px solid var(--line);
+	}
 }
 
 /* ===== 段落命令行 ===== */
@@ -73,21 +103,73 @@
 
 /* ===== 小槐在做什么 ===== */
 .hello {
-	margin-top: 0.4em;
-	padding: 0.6em 1em;
-	border-left: 3px solid var(--accent);
+	position: relative;
+	margin-top: 0.6em;
+	padding: 0.7em 0.8em;
+	border: 1px solid var(--line);
+	background: var(--surface);
 	color: var(--fg);
+	line-height: 1.4;
 }
 
-/* 刷新倒计时：wall 行尾灰色小字，脚本每秒更新（30s → 0s 触发刷新）。
-   定宽 3ch 避免 30s→9s 时行宽抖动（像素字体等宽） */
 .refresh {
-	display: inline-block;
+	position: absolute;
+	top: 0.8em;
+	right: 1em;
 	width: 3ch;
-	margin-left: 0.6em;
 	text-align: right;
 	color: rgb(var(--gray));
+	font-size: 0.75em;
+}
+
+.activityRow {
+	display: grid;
+	grid-template-columns: 20px 6em minmax(0, 1fr);
+	align-items: baseline;
+	gap: 0.6em;
+	padding-right: 3ch;
+}
+
+.activityRow + .activityRow {
+	margin-top: 0.6em;
+	padding-top: 0.6em;
+	border-top: 1px solid var(--line);
+}
+
+.activityRow > svg {
+	align-self: start;
+	margin-top: 0.1em;
+	color: var(--blue);
+}
+
+.activityLabel,
+.activityTime {
+	color: rgb(var(--gray));
 	font-size: 0.85em;
+}
+
+.activityContent {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.activityTime {
+	margin-left: 0.6em;
+}
+
+@media (max-width: 600px) {
+	.hello {
+		padding: 0.6em;
+	}
+
+	.activityRow {
+		grid-template-columns: 20px minmax(0, 1fr);
+		gap: 0.2em 0.5em;
+	}
+
+	.activityContent {
+		grid-column: 2;
+	}
 }
 
 /* ===== 关于本站 ===== */
@@ -98,43 +180,73 @@
 	color: rgb(var(--gray));
 }
 
-/* ===== 站点历史（单行紧凑，年份分隔） ===== */
-.history {
-	margin-top: 0.8em;
-	border-left: 1px solid rgb(var(--gray-light));
-	margin-left: 1.4em;
-	margin-bottom: 4em;
-	padding-left: 1.2em;
-	padding-bottom: 0.4em;
+/* ===== 站点历史 ===== */
+.history,
+.historyEntries {
+	padding: 0;
+	list-style: none;
+	line-height: 1.7;
 }
 
-/* 年份标签：贴在主干上的目录名（背景盖住竖线） */
-.historyYearLabel {
+.history {
+	margin: 0.65em 0 3em 0.4em;
+}
+
+.historyGroup,
+.historyRow,
+.historyEnd {
 	position: relative;
-	left: -1.2em;
-	display: inline-block;
-	background: var(--bg);
-	padding-right: 0.6em;
+	padding-left: 1.3em;
+}
+
+/* 分支连接第一行中部，竖线随条目换行延伸。 */
+.historyGroup::before,
+.historyRow::before,
+.historyEnd::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	border-left: 1px solid var(--line);
+}
+
+.historyGroup::after,
+.historyRow::after,
+.historyEnd::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 0.85em;
+	width: 0.85em;
+	border-top: 1px solid var(--line);
+}
+
+.historyRow:last-child::before,
+.historyEnd::before {
+	bottom: auto;
+	height: 0.85em;
+}
+
+.historyYearLabel {
 	color: rgb(var(--black));
 	font-weight: bold;
-	margin: 0.2em 0;
 }
 
-/* 跨年分组之间额外空一拍 */
-.historyBreak {
-	margin-top: 0.6em;
+.historyEntries {
+	margin: 0.15em 0 0;
+	padding-bottom: 0.55em;
 }
 
-/* 单行条目：日期列 + 内容同行 */
 .historyRow {
-	display: flex;
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
 	align-items: baseline;
-	gap: 0.8em;
-	padding: 0.1em 0;
+	gap: 0 0.8em;
+	padding-bottom: 0.3em;
 }
 
 .historyDateLabel {
-	flex: none;
 	white-space: nowrap;
 	color: var(--blue);
 }
@@ -142,74 +254,229 @@
 .historyText {
 	min-width: 0;
 	color: var(--fg);
-	line-height: 1.5;
 }
 
 .historyEnd {
-	margin-top: 0.2em;
 	color: rgb(var(--gray));
 }
 
-/* ===== 设备清单 ===== */
+@media (max-width: 600px) {
+	.historyRow {
+		grid-template-columns: minmax(0, 1fr);
+		padding-bottom: 0.55em;
+	}
+
+	.historyText {
+		line-height: 1.5;
+	}
+}
+
+/* ===== 设备卡片 ===== */
 .devices {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(16em, 1fr));
-	gap: 0.35em 1.5em;
-	margin-top: 0.8em;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr));
+	gap: 0.6em;
+	margin: 0.6em 0 0;
+	padding: 0;
+	list-style: none;
 }
 
 .device {
 	display: flex;
-	align-items: center;
-	gap: 0.6em;
+	flex-direction: column;
+	align-items: flex-start;
 	min-width: 0;
+	padding: 0.7em 0.8em;
+	line-height: 1.35;
+	border: 1px solid var(--line);
+	border-top: 2px solid var(--device-color);
+	background: var(--surface);
 }
 
-/* 彩色像素方块（--c 由内联指定，取站内调色板） */
-.dot {
+.deviceHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.6em;
+	width: 100%;
+	margin-bottom: 0.55em;
+}
+
+.deviceIcon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
 	flex: none;
-	width: 0.6em;
-	height: 0.6em;
-	background: var(--c, var(--fg));
+	width: 2.2em;
+	height: 2.2em;
+	color: var(--device-color);
+	background: color-mix(in srgb, var(--device-color) 9%, var(--surface));
+}
+
+.deviceCategory {
+	color: rgb(var(--gray));
+	font-size: 0.75em;
+}
+
+.deviceName {
+	color: var(--fg);
+	line-height: 1.3;
 }
 
 .note {
+	margin-top: 0.15em;
 	color: rgb(var(--gray));
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	font-size: 0.85em;
+}
+
+.deviceReadings {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25em 0.6em;
+	margin-top: 0.55em;
+	padding-top: 0.45em;
+	border-top: 1px solid var(--line);
+}
+
+.deviceReading {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25em;
+	color: rgb(var(--gray));
+	font-size: 0.75em;
+	line-height: 1.3;
+}
+
+.deviceReading[hidden] {
+	display: none;
+}
+
+.deviceReading[data-status='ok'] {
+	color: var(--green);
+}
+
+.deviceReading[data-status='unavailable'] {
+	color: rgb(var(--gray));
+}
+
+.deviceReading svg {
+	flex: none;
+}
+
+@media (max-width: 600px) {
+	.devices {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5em;
+	}
+
+	.device {
+		padding: 0.6em;
+	}
+
+	.deviceHeader {
+		gap: 0.35em;
+		margin-bottom: 0.45em;
+	}
+
+	.deviceIcon {
+		width: 2em;
+		height: 2em;
+	}
+
+	.deviceName {
+		font-size: 0.9em;
+	}
+}
+
+@media (max-width: 360px) {
+	.devices {
+		grid-template-columns: 1fr;
+	}
 }
 
 /* ===== 技术栈 ===== */
 .stack {
-	display: flex;
-	flex-direction: column;
-	gap: 0.35em;
-	margin-top: 0.8em;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.6em;
+	margin: 0.6em 0 0;
+	padding: 0;
+	list-style: none;
 }
 
-.stackRow {
-	display: flex;
-	align-items: baseline;
-	gap: 0.7em;
-	flex-wrap: wrap;
-}
-
-/* 定宽列：对齐出表格感（窄屏放不下时换行） */
-.col {
-	flex: 0 0 auto;
+.stack > li {
 	min-width: 0;
 }
 
-.stackRow .cmd-name {
-	width: 10ch;
+.stackCard {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5em;
+	height: 100%;
+	box-sizing: border-box;
+	padding: 0.7em 0.8em;
+	border: 1px solid var(--line);
+	background: var(--surface);
+	color: var(--fg);
+	text-decoration: none;
+	line-height: 1.35;
 }
 
-.stackRow .cmd-flag {
-	width: 12ch;
+.stackTech {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 0.3em 0.7em;
+	font-size: 0.85em;
 }
 
-.sep {
+.stackFramework {
+	color: var(--orange);
+}
+
+.stackProject {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.6em;
+	margin-top: auto;
+}
+
+.stackProject > span {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.stackProject svg {
+	flex: none;
+	align-self: center;
 	color: rgb(var(--gray));
-	user-select: none;
+}
+
+.stackCard:hover,
+.stackCard:focus-visible {
+	border-color: var(--blue);
+	color: var(--fg);
+}
+
+.stackCard:focus-visible {
+	outline: 2px solid var(--blue);
+	outline-offset: 2px;
+}
+
+.stackCard:hover .stackProject > span,
+.stackCard:focus-visible .stackProject > span {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+@media (max-width: 600px) {
+	.stack {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.5em;
+	}
+
+	.stackCard {
+		padding: 0.6em;
+	}
 }

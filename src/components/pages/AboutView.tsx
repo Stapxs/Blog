@@ -1,17 +1,50 @@
+import { BatteryFull, Cpu, ExternalLink, Gamepad, Keyboard, Laptop, MemoryStick, Moon, Server, Smartphone, Thermometer, Watch, Wind, Zap } from 'pixelarticons/react';
 import PageTitle from '../PageTitle';
 import styles from './AboutView.module.css';
 
-/* 现有设备（旧站的 Home Assistant 实时电量暂不迁移，静态清单） */
-const DEVICES: Array<{ name: string; note?: string; c: string }> = [
-    { name: 'MacBook Pro 14"', note: 'M2 Pro', c: 'var(--green)' },
-    { name: 'iPhone 14 Pro', c: 'var(--blue)' },
-    { name: 'Apple Watch', note: 'Series 9', c: 'var(--purple)' },
-    { name: 'NanoPi R2C', c: 'var(--orange)' },
-    { name: 'Raspberry Pi 5', c: 'var(--pink)' },
-    { name: 'Xbox Series S', note: 'Robot White', c: 'var(--yellow)' },
-    { name: 'Mac mini', note: 'M2', c: 'var(--green)' },
-    { name: 'Air60', note: 'NuPhy', c: 'var(--blue)' },
+const ENTITY_IDS = [
+    'sensor.lin_xiao_huai_de_iphone_14_pro_battery_level',
+    'sensor.lin_xiao_huai_de_iphone_14_pro_battery_state',
+    'binary_sensor.lin_xiao_huai_de_iphone_14_pro_focus',
+    'sensor.lin_xiao_huai_de_macbook_pro_internal_battery_level',
+    'sensor.lin_xiao_huai_de_macbook_pro_internal_battery_state',
+    'binary_sensor.lin_xiao_huai_de_macbook_pro_focus',
+    'sensor.shu_mei_pai_5_feng_shan_zhuan_su',
+    'sensor.shu_mei_pai_5_nei_cun_zhan_yong',
+    'sensor.shu_mei_pai_5_cpu_wen_du',
+] as const;
+
+const DEVICES = [
+    { name: 'MacBook Pro 14"', note: 'M2 Pro', category: '笔记本', icon: Laptop, c: 'var(--green)', sensors: ['mac-battery', 'mac-charging', 'mac-focus'] },
+    { name: 'iPhone 14 Pro', category: '手机', icon: Smartphone, c: 'var(--blue)', sensors: ['iphone-battery', 'iphone-charging', 'iphone-focus'] },
+    { name: 'Apple Watch', note: 'Series 9', category: '手表', icon: Watch, c: 'var(--purple)' },
+    { name: 'NanoPi R2C', note: '> 正在办理退役手续 <', category: '开发板', icon: Server, c: 'var(--orange)' },
+    { name: 'Raspberry Pi 5', category: '开发板', icon: Cpu, c: 'var(--pink)', sensors: ['pi-fan', 'pi-memory', 'pi-temperature'] },
+    { name: 'Xbox Series S', note: 'Robot White', category: '游戏主机', icon: Gamepad, c: 'var(--yellow)' },
+    { name: 'Nuphy', note: 'Air60', category: '键盘', icon: Keyboard, c: 'var(--blue)' },
 ];
+
+const SENSOR_KEYS = [
+    'iphone-battery',
+    'iphone-charging',
+    'iphone-focus',
+    'mac-battery',
+    'mac-charging',
+    'mac-focus',
+    'pi-fan',
+    'pi-memory',
+    'pi-temperature',
+] as const;
+
+type SensorKey = (typeof SENSOR_KEYS)[number];
+
+const NUMERIC_SENSORS: Partial<Record<SensorKey, { label: string; icon: typeof BatteryFull }>> = {
+    'iphone-battery': { label: '电量', icon: BatteryFull },
+    'mac-battery': { label: '电量', icon: BatteryFull },
+    'pi-fan': { label: '风扇', icon: Wind },
+    'pi-memory': { label: '内存', icon: MemoryStick },
+    'pi-temperature': { label: '温度', icon: Thermometer },
+};
 
 /* 技术栈（沿用旧站条目与仓库链接） */
 const STACK = [
@@ -33,6 +66,11 @@ const HISTORY: Array<{ year: string; date: string; text: string }> = [
     { year: '2020', date: '2020.03.27', text: '网站迁移至 HTTPS 443 端口，出现严重的迁移问题' },
     { year: '2020', date: '2020.03.25', text: '站点建立，基于 Typecho，暂时依附于同学的域名下' },
 ];
+
+const HISTORY_GROUPS = [...new Set(HISTORY.map((entry) => entry.year))].map((year) => ({
+    year,
+    entries: HISTORY.filter((entry) => entry.year === year),
+}));
 
 const AVATAR =
     'https://weavatar.com/avatar/75c55a45cadac8669a1c5e4943cda5ce?s=192&d=identicon';
@@ -57,10 +95,10 @@ export default function AboutView() {
                         decoding="async"
                     />
                     <div className={styles.profile}>
-                        <div className={styles.nameRow}>
-                            <span className={styles.name}>Stapxs</span>
-                            <span className={styles.sign}>啊吧啊吧，这是 SS！</span>
-                        </div>
+                        <span className={styles.name}>Stapxs</span>
+                        <span className={styles.sign}>啊吧啊吧，这是 SS！</span>
+                    </div>
+                    <div className={styles.contacts}>
                         <div className={styles.mailRow}>
                             <span className="cmd-flag">mail</span>
                             <a href="mailto:1007028430.stapx@gmail.com">
@@ -73,12 +111,12 @@ export default function AboutView() {
                                 1A35 79B5 CF41 188C
                             </a>
                         </div>
-                        <div className={styles.socialRow}>
-                            <a href="https://o3o.ca/@stapxs">[mastodon]</a>
-                            <a href="https://twitter.com/Stapx_Happy">[twitter]</a>
-                            <a href="https://space.bilibili.com/12659126">[bilibili]</a>
-                            <a href="https://github.com/Stapxs">[github]</a>
-                        </div>
+                    </div>
+                    <div className={styles.socialRow}>
+                        <a href="https://o3o.ca/@stapxs">[mastodon]</a>
+                        <a href="https://twitter.com/Stapx_Happy">[twitter]</a>
+                        <a href="https://space.bilibili.com/12659126">[bilibili]</a>
+                        <a href="https://github.com/Stapxs">[github]</a>
                     </div>
                 </div>
 
@@ -87,20 +125,24 @@ export default function AboutView() {
                     <span className="cmd-prompt">&gt;</span>{' '}
                     <span className="cmd-name">wall</span>{' '}
                     <span className={styles.comment}># 小槐在做什么</span>
-                    {/* 刷新倒计时：about.astro 脚本每秒更新，到 0 触发刷新 */}
-                    <span
-                        className={styles.refresh}
-                        id="about-refresh"
-                        title="每 30s 自动刷新"
-                    >
-                        30s
-                    </span>
                 </div>
-                {/* 静态文案为兜底：about.astro 脚本拉取 HA 前台应用成功后覆盖 */}
                 <div className={styles.hello} id="about-hello">
-                  <span data-hello-text>
-                    正在获取中……
-                  </span>
+                    <span className={styles.refresh} id="about-refresh" title="每 30s 自动刷新">30s</span>
+                    <div className={styles.activityRow}>
+                        <Laptop width={20} height={20} aria-hidden="true" />
+                        <span className={styles.activityLabel}>当前应用</span>
+                        <div className={styles.activityContent}>
+                            <span data-app-text>正在获取中……</span>
+                            <span className={styles.activityTime} data-app-time />
+                        </div>
+                    </div>
+                    <div className={styles.activityRow}>
+                        <Gamepad width={20} height={20} aria-hidden="true" />
+                        <span className={styles.activityLabel}>Steam</span>
+                        <div className={styles.activityContent}>
+                            <span data-steam-text>正在获取中……</span>
+                        </div>
+                    </div>
                 </div>
 
                 {/* ===== 现有设备 ===== */}
@@ -109,19 +151,50 @@ export default function AboutView() {
                     <span className="cmd-name">ls</span>{' '}
                     <span className="cmd-dir">~/devices</span>
                 </div>
-                <div className={styles.devices}>
+                <ul className={styles.devices} aria-label="现有设备">
                     {DEVICES.map((d) => (
-                        <div key={d.name} className={styles.device}>
-                            <span
-                                className={styles.dot}
-                                style={{ '--c': d.c } as React.CSSProperties}
-                                aria-hidden="true"
-                            />
-                            <span>{d.name}</span>
+                        <li
+                            key={d.name}
+                            className={styles.device}
+                            style={{ '--device-color': d.c } as React.CSSProperties}
+                        >
+                            <div className={styles.deviceHeader}>
+                                <span className={styles.deviceIcon} aria-hidden="true">
+                                    <d.icon width={28} height={28} />
+                                </span>
+                                <span className={styles.deviceCategory}>{d.category}</span>
+                            </div>
+                            <span className={styles.deviceName}>{d.name}</span>
                             {d.note && <span className={styles.note}>{d.note}</span>}
-                        </div>
+                            {d.sensors && (
+                                <div className={styles.deviceReadings}>
+                                    {d.sensors.map((key) => {
+                                        const sensorKey = key as SensorKey;
+                                        const numeric = NUMERIC_SENSORS[sensorKey];
+                                        const Icon = numeric?.icon ?? (key.endsWith('focus') ? Moon : Zap);
+                                        const label = numeric?.label ?? (key.endsWith('focus') ? '免打扰' : '充电中');
+                                        return (
+                                            <span
+                                                key={key}
+                                                className={styles.deviceReading}
+                                                data-device-entity={ENTITY_IDS[SENSOR_KEYS.indexOf(sensorKey)]}
+                                                data-device-kind={numeric ? 'number' : key.endsWith('focus') ? 'focus' : 'charging'}
+                                                data-device-label={label}
+                                                data-status={numeric ? 'loading' : undefined}
+                                                hidden={!numeric}
+                                                title={`${label}：${numeric ? '正在获取' : '未启用'}`}
+                                                aria-label={`${label}：${numeric ? '正在获取' : '未启用'}`}
+                                            >
+                                                <Icon width={16} height={16} aria-hidden="true" />
+                                                {numeric && <span data-device-value>…</span>}
+                                            </span>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </li>
                     ))}
-                </div>
+                </ul>
 
                 {/* ===== 技术栈 ===== */}
                 <div className={styles.cmdline}>
@@ -129,19 +202,22 @@ export default function AboutView() {
                     <span className="cmd-name">cat</span>{' '}
                     <span className="cmd-dir">~/tech-stack</span>
                 </div>
-                <div className={styles.stack}>
+                <ul className={styles.stack} aria-label="技术栈与项目">
                     {STACK.map((s) => (
-                        <div key={s.repo} className={styles.stackRow}>
-                            <span className={`cmd-name ${styles.col}`}>{s.lang}</span>
-                            <span className={styles.sep}>--</span>
-                            <span className={`cmd-flag ${styles.col}`}>{s.frame}</span>
-                            <span className={styles.sep}>--</span>
-                            <a className={`cmd-arg ${styles.col}`} href={s.url}>
-                                {s.repo}
+                        <li key={s.repo}>
+                            <a className={styles.stackCard} href={s.url}>
+                                <span className={styles.stackTech}>
+                                    <span className="cmd-name">{s.lang}</span>
+                                    <span className={styles.stackFramework}>{s.frame}</span>
+                                </span>
+                                <span className={styles.stackProject}>
+                                    <span>{s.repo}</span>
+                                    <ExternalLink width={16} height={16} aria-hidden="true" />
+                                </span>
                             </a>
-                        </div>
+                        </li>
                     ))}
-                </div>
+                </ul>
 
                 {/* ===== 分隔线 ===== */}
                 <hr />
@@ -161,33 +237,24 @@ export default function AboutView() {
                     <span className="cmd-name">tree</span>{' '}
                     <span className="cmd-dir">~/site-history</span>
                 </div>
-                <div className={styles.history}>
-                    {HISTORY.map((e, i) => (
-                        <div
-                            key={e.date}
-                            className={
-                                i > 0 && HISTORY[i - 1].year !== e.year
-                                    ? styles.historyBreak
-                                    : undefined
-                            }
-                        >
-                            {i === 0 || HISTORY[i - 1].year !== e.year ? (
-                                <div className={styles.historyYearLabel}>
-                                    {e.year}
-                                </div>
-                            ) : null}
-                            <div className={styles.historyRow}>
-                                <span className={styles.historyDateLabel}>
-                                    {e.date}
-                                </span>
-                                <span className={styles.historyText}>{e.text}</span>
-                            </div>
-                        </div>
+                <ul className={styles.history} aria-label="站点历史">
+                    {HISTORY_GROUPS.map((group) => (
+                        <li key={group.year} className={styles.historyGroup}>
+                            <span className={styles.historyYearLabel}>{group.year}</span>
+                            <ul className={styles.historyEntries}>
+                                {group.entries.map((entry) => (
+                                    <li key={entry.date} className={styles.historyRow}>
+                                        <time className={styles.historyDateLabel} dateTime={entry.date.replaceAll('.', '-')}>
+                                            {entry.date}
+                                        </time>
+                                        <span className={styles.historyText}>{entry.text}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </li>
                     ))}
-                    <div className={styles.historyEnd}>
-                        └── EOF
-                    </div>
-                </div>
+                    <li className={styles.historyEnd}>EOF</li>
+                </ul>
 
             </div>
         </main>
