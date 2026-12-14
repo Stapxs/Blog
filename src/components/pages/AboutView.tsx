@@ -16,7 +16,7 @@ const ENTITY_IDS = [
 
 const DEVICES = [
     { name: 'MacBook Pro 14"', note: 'M2 Pro', category: '笔记本', icon: Laptop, c: 'var(--green)', sensors: ['mac-battery', 'mac-charging', 'mac-focus'] },
-    { name: 'iPhone 14 Pro', category: '手机', icon: Smartphone, c: 'var(--blue)', sensors: ['iphone-battery', 'iphone-charging', 'iphone-focus'] },
+    { name: 'iPhone 17', category: '手机', icon: Smartphone, c: 'var(--blue)', sensors: ['iphone-battery', 'iphone-charging', 'iphone-focus'] },
     { name: 'Apple Watch', note: 'Series 9', category: '手表', icon: Watch, c: 'var(--purple)' },
     { name: 'NanoPi R2C', note: '> 正在办理退役手续 <', category: '开发板', icon: Server, c: 'var(--orange)' },
     { name: 'Raspberry Pi 5', category: '开发板', icon: Cpu, c: 'var(--pink)', sensors: ['pi-fan', 'pi-memory', 'pi-temperature'] },
