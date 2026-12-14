@@ -136,11 +136,20 @@ export default function AboutView() {
                             <span className={styles.activityTime} data-app-time />
                         </div>
                     </div>
-                    <div className={styles.activityRow}>
+                    <div className={`${styles.activityRow} ${styles.heroRow}`} data-steam-row>
+                        <span className={styles.heroBackdrop} data-steam-backdrop aria-hidden="true" />
                         <Gamepad width={20} height={20} aria-hidden="true" />
                         <span className={styles.activityLabel}>Steam</span>
                         <div className={styles.activityContent}>
                             <span data-steam-text>正在获取中……</span>
+                        </div>
+                    </div>
+                    <div className={`${styles.activityRow} ${styles.heroRow}`} data-xbox-row>
+                        <span className={styles.heroBackdrop} data-xbox-backdrop aria-hidden="true" />
+                        <Gamepad width={20} height={20} aria-hidden="true" />
+                        <span className={styles.activityLabel}>Xbox</span>
+                        <div className={styles.activityContent}>
+                            <span data-xbox-text>正在获取中……</span>
                         </div>
                     </div>
                 </div>

@@ -85,12 +85,63 @@ import { SITE_TITLE } from "../consts";
 
     const HELLO_API =
         "https://api.stapxs.cn/inner/home/sensor.lin_xiao_huai_de_macbook_pro_frontmost_app";
-    const STEAM_API = "https://api.stapxs.cn/steam/status";
+    const STEAM_STATUS_API = "https://api.stapxs.cn/inner/home/sensor.wo_shi_lin_xiao_huai";
+    const STEAM_GAME_API = "https://api.stapxs.cn/inner/home/sensor.wo_shi_lin_xiao_huai_now_playing";
+    const STEAM_HERO_API = "https://api.stapxs.cn/inner/home/image.wo_shi_lin_xiao_huai_library_hero_capsule";
+    const HA_BASE = "https://home.stapxs.cn";
+    const XBOX_STATUS_API = "https://api.stapxs.cn/inner/home/sensor.wo_shi_stapx_steve_status";
+    const XBOX_GAME_API = "https://api.stapxs.cn/inner/home/sensor.wo_shi_stapx_steve_now_playing";
+    const XBOX_HERO_API = "https://api.stapxs.cn/inner/home/image.wo_shi_stapx_steve_now_playing";
     const REFRESH_S = 30;
 
     let lastRun = 0;
     let appPart: { state: string; time: string } | null = null;
-    let steamPart: { online: boolean; game: string | null } | null = null;
+
+    /* hero 封面加载器（Steam / Xbox 各一份）：图片实体的 state 是更新时间
+       （unavailable 表示没在玩），attributes.access_token 拼到 HA 图片代理上即可
+       直接作为图片地址。先在站外预加载，成功后再淡入，失败就保持无背景。
+       active 为 false（没在玩游戏）时清掉背景。 */
+    function createHeroBackdrop(entityId: string) {
+        let currentUrl = "";
+        return async (
+            el: HTMLElement,
+            selector: string,
+            hero: PromiseSettledResult<any>,
+            active: boolean,
+        ) => {
+            const backdrop = el.querySelector<HTMLElement>(selector);
+            if (!backdrop) return;
+            const token = hero.status === "fulfilled" ? hero.value?.attributes?.access_token : undefined;
+            const heroState = hero.status === "fulfilled" ? String(hero.value?.state ?? "") : "";
+            const available = typeof token === "string" && token.length > 0 && heroState.toLowerCase() !== "unavailable";
+            const url = available && active
+                ? `${HA_BASE}/api/image_proxy/${entityId}?token=${encodeURIComponent(token)}`
+                : "";
+            if (!url) {
+                currentUrl = "";
+                backdrop.dataset.loaded = "false";
+                return;
+            }
+            if (url === currentUrl && backdrop.dataset.loaded === "true") return;
+            const image = new Image();
+            image.referrerPolicy = "no-referrer";
+            image.src = url;
+            try {
+                await image.decode();
+            } catch {
+                return; // 加载失败：保留旧背景或保持无背景
+            }
+            if (!el.isConnected || !image.naturalWidth) return;
+            currentUrl = url;
+            backdrop.style.backgroundImage = `url("${url}")`;
+            backdrop.dataset.loaded = "true";
+        };
+    }
+    const updateSteamBackdrop = createHeroBackdrop("image.wo_shi_lin_xiao_huai_library_hero_capsule");
+    const updateXboxBackdrop = createHeroBackdrop("image.wo_shi_stapx_steve_now_playing");
+
+    const isUsableState = (value: unknown): value is string =>
+        typeof value === "string" && value.trim().length > 0 && !["unknown", "unavailable", "none"].includes(value.toLowerCase());
 
     async function loadHello() {
         const el = document.querySelector<HTMLElement>("#about-hello");
@@ -99,20 +150,19 @@ import { SITE_TITLE } from "../consts";
         lastRun = Date.now();
         loading = true;
         renderCountdown();
-
-        const [ha, steam] = await Promise.allSettled([
-            fetch(HELLO_API, { signal: AbortSignal.timeout(10_000) }).then(
-                (r) => {
-                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-                    return r.json();
-                },
-            ),
-            fetch(STEAM_API, { signal: AbortSignal.timeout(10_000) }).then(
-                (r) => {
-                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-                    return r.json();
-                },
-            ),
+        const getJson = (url: string) =>
+            fetch(url, { signal: AbortSignal.timeout(10_000) }).then((r) => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.json();
+            });
+        const [ha, steamStatus, steamGame, steamHero, xboxStatus, xboxGame, xboxHero] = await Promise.allSettled([
+            getJson(HELLO_API),
+            getJson(STEAM_STATUS_API),
+            getJson(STEAM_GAME_API),
+            getJson(STEAM_HERO_API),
+            getJson(XBOX_STATUS_API),
+            getJson(XBOX_GAME_API),
+            getJson(XBOX_HERO_API),
         ]);
 
         const appState = ha.status === "fulfilled" ? ha.value?.state : undefined;
@@ -123,11 +173,26 @@ import { SITE_TITLE } from "../consts";
         } else {
             appPart = null;
         }
-        const steamData = steam.status === "fulfilled" ? steam.value?.data : undefined;
-        steamPart = typeof steamData?.personastate === "number" ? {
-            online: steamData.personastate !== 0,
-            game: typeof steamData.gameextrainfo === "string" ? steamData.gameextrainfo : null,
-        } : null;
+        const steamPresence = steamStatus.status === "fulfilled"
+            ? String(steamStatus.value?.state ?? "").toLowerCase()
+            : "";
+        // 只有三种展示：离线 / 在线 / 正在玩 xxx。
+        // 请求失败或实体 unknown/unavailable 显示 --；除 offline 外的状态都算在线
+        const steamUnknown = !steamPresence || ["unknown", "unavailable"].includes(steamPresence);
+        const steamOffline = steamPresence === "offline";
+        const steamGameState = steamGame.status === "fulfilled"
+            ? String(steamGame.value?.state ?? "")
+            : "";
+        const steamGameName = steamGameState.trim() && !["unknown", "unavailable", "none"].includes(steamGameState.toLowerCase())
+            ? steamGameState
+            : "";
+        const steamText = steamUnknown
+            ? "--"
+            : steamOffline
+                ? "离线"
+                : steamGameName
+                    ? `正在玩 ${steamGameName}`
+                    : "在线";
         loading = false;
         countdown = REFRESH_S;
         renderCountdown();
@@ -146,15 +211,30 @@ import { SITE_TITLE } from "../consts";
         updateText("[data-app-text]", appPart?.state ?? "--", appPart ? "var(--yellow)" : "rgb(var(--gray))");
         const timeEl = el.querySelector<HTMLElement>("[data-app-time]");
         if (timeEl) timeEl.textContent = appPart?.time ? `（${appPart.time}）` : "";
-        const steamText = steamPart
-            ? steamPart.online
-                ? steamPart.game ? `正在玩 ${steamPart.game}` : "在线，但是什么都没玩儿"
-                : "不在线"
-            : "--";
-        const steamColor = steamPart?.online
-            ? steamPart.game ? "var(--yellow)" : "var(--green)"
-            : "rgb(var(--gray))";
+        const steamColor = steamUnknown || steamOffline
+            ? "rgb(var(--gray))"
+            : steamGameName
+                ? "var(--yellow)"
+                : "var(--green)";
         updateText("[data-steam-text]", steamText, steamColor);
+        const xboxStatusState = xboxStatus.status === "fulfilled" ? xboxStatus.value?.state : undefined;
+        const xboxGameState = xboxGame.status === "fulfilled" ? xboxGame.value?.state : undefined;
+        // 在玩：now_playing 的游戏名 + 封面背景；空闲：回退到状态实体的 Last seen 文案
+        const xboxGameName = isUsableState(xboxGameState) ? xboxGameState : "";
+        const xboxText = xboxGameName
+            ? `正在玩 ${xboxGameName}`
+            : isUsableState(xboxStatusState)
+                ? xboxStatusState
+                : "--";
+        updateText(
+            "[data-xbox-text]",
+            xboxText,
+            xboxGameName ? "var(--yellow)" : "rgb(var(--gray))",
+        );
+        await Promise.all([
+            updateSteamBackdrop(el, "[data-steam-backdrop]", steamHero, Boolean(steamGameName)),
+            updateXboxBackdrop(el, "[data-xbox-backdrop]", xboxHero, Boolean(xboxGameName)),
+        ]);
     }
 
     let countdown = REFRESH_S;

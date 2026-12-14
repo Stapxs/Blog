@@ -123,17 +123,84 @@
 }
 
 .activityRow {
+	position: relative;
 	display: grid;
 	grid-template-columns: 20px 6em minmax(0, 1fr);
 	align-items: baseline;
 	gap: 0.6em;
-	padding-right: 3ch;
+	/* 上下对称的内边距：行间距全部由 padding 提供，
+	   Steam 背景层（inset: 0）才能在文字上下留白一致 */
+	padding: 0.6em 3ch 0.6em 0;
 }
 
+/* 首尾行去掉多余内边距，卡片自身 padding 负责外圈留白 */
+.activityRow:first-of-type {
+	padding-top: 0;
+}
+
+.activityRow:last-of-type {
+	padding-bottom: 0;
+}
+
+.activityRow > svg,
+.activityRow > .activityLabel,
+.activityRow > .activityContent {
+	position: relative;
+	z-index: 1;
+}
+
+/* Steam / Xbox 行：正在玩游戏时用 hero 封面铺底，上面盖一层随主题走的遮罩保证可读。
+   负边距让背景向两侧出血，padding-left 把内容拉回与其他行对齐 */
+.heroRow {
+	margin-left: -0.6em;
+	margin-right: -0.6em;
+	padding-left: 0.6em;
+	padding-right: calc(3ch + 0.6em);
+}
+
+.heroBackdrop {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	border-radius: 2px;
+	background-size: cover;
+	background-position: center;
+	opacity: 0;
+	transition: opacity 0.6s ease;
+	pointer-events: none;
+}
+
+.heroBackdrop[data-loaded='true'] {
+	opacity: 1;
+}
+
+/* 末行（Xbox）自身没有 padding-bottom：让背景向下延伸 0.5em 进入卡片内边距，
+   使文字上下留白对称；与卡片边框保留 0.2em，和左右两侧的留白一致 */
+.heroRow:last-of-type .heroBackdrop {
+	bottom: -0.5em;
+}
+
+.heroBackdrop::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	/* 暗色主题压深、亮色主题提亮，两侧稍重让文字区域更清楚 */
+	background: linear-gradient(
+		90deg,
+		color-mix(in srgb, var(--surface) 92%, transparent) 0%,
+		color-mix(in srgb, var(--surface) 70%, transparent) 45%,
+		color-mix(in srgb, var(--surface) 35%, transparent) 100%
+	);
+}
+
+/* 分隔线只作边框，上下留白由相邻两行的 padding 对称提供 */
 .activityRow + .activityRow {
-	margin-top: 0.6em;
-	padding-top: 0.6em;
 	border-top: 1px solid var(--line);
+}
+
+/* 紧跟封面行的分隔线隐藏：封面图自带底边，避免多出一条线 */
+.heroRow + .activityRow {
+	border-top-color: transparent;
 }
 
 .activityRow > svg {
