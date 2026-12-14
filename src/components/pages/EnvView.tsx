@@ -8,7 +8,7 @@ export default function EnvView() {
 		['OWNER', 'Stapx Steve'],
 		['HOMEPAGE', 'https://stapxs.cn'],
 		['DESCRIPTION', '要来点什么吗 QWQ'],
-		['AVATAR', 'https://blog.stapxs.cn/usr/uploads/2020/03/3664075920.png'],
+		['AVATAR', 'https://weavatar.com/avatar/75c55a45cadac8669a1c5e4943cda5ce'],
 	];
 
 	return (
