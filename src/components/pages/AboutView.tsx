@@ -1,4 +1,4 @@
-import { BatteryFull, Cpu, ExternalLink, Gamepad, Keyboard, Laptop, MemoryStick, Moon, Server, Smartphone, Thermometer, Watch, Wind, Zap } from 'pixelarticons/react';
+import { BatteryFull, Cpu, ExternalLink, Gamepad, Keyboard, Laptop, MemoryStick, Moon, Mouse, Server, Smartphone, Thermometer, Tablet, Watch, Zap } from 'pixelarticons/react';
 import PageTitle from '../PageTitle';
 import styles from './AboutView.module.css';
 
@@ -9,7 +9,6 @@ const ENTITY_IDS = [
     'sensor.lin_xiao_huai_de_macbook_pro_internal_battery_level',
     'sensor.lin_xiao_huai_de_macbook_pro_internal_battery_state',
     'binary_sensor.lin_xiao_huai_de_macbook_pro_focus',
-    'sensor.shu_mei_pai_5_feng_shan_zhuan_su',
     'sensor.shu_mei_pai_5_nei_cun_zhan_yong',
     'sensor.shu_mei_pai_5_cpu_wen_du',
 ] as const;
@@ -17,11 +16,12 @@ const ENTITY_IDS = [
 const DEVICES = [
     { name: 'MacBook Pro 14"', note: 'M2 Pro', category: '笔记本', icon: Laptop, c: 'var(--green)', sensors: ['mac-battery', 'mac-charging', 'mac-focus'] },
     { name: 'iPhone 17', category: '手机', icon: Smartphone, c: 'var(--blue)', sensors: ['iphone-battery', 'iphone-charging', 'iphone-focus'] },
+    { name: 'iPad mini', note: 'A17', category: '平板', icon: Tablet, c: 'var(--orange)' },
     { name: 'Apple Watch', note: 'Series 9', category: '手表', icon: Watch, c: 'var(--purple)' },
-    { name: 'NanoPi R2C', note: '> 正在办理退役手续 <', category: '开发板', icon: Server, c: 'var(--orange)' },
-    { name: 'Raspberry Pi 5', category: '开发板', icon: Cpu, c: 'var(--pink)', sensors: ['pi-fan', 'pi-memory', 'pi-temperature'] },
+    { name: 'Raspberry Pi 5', category: '开发板', icon: Cpu, c: 'var(--pink)', sensors: ['pi-memory', 'pi-temperature'] },
     { name: 'Xbox Series S', note: 'Robot White', category: '游戏主机', icon: Gamepad, c: 'var(--yellow)' },
     { name: 'Nuphy', note: 'Air60', category: '键盘', icon: Keyboard, c: 'var(--blue)' },
+    { name: 'Logic MX Master 4', note: 'for Mac', category: '鼠标', icon: Mouse, c: 'var(--purple)' },
 ];
 
 const SENSOR_KEYS = [
@@ -31,7 +31,6 @@ const SENSOR_KEYS = [
     'mac-battery',
     'mac-charging',
     'mac-focus',
-    'pi-fan',
     'pi-memory',
     'pi-temperature',
 ] as const;
@@ -41,12 +40,11 @@ type SensorKey = (typeof SENSOR_KEYS)[number];
 const NUMERIC_SENSORS: Partial<Record<SensorKey, { label: string; icon: typeof BatteryFull }>> = {
     'iphone-battery': { label: '电量', icon: BatteryFull },
     'mac-battery': { label: '电量', icon: BatteryFull },
-    'pi-fan': { label: '风扇', icon: Wind },
     'pi-memory': { label: '内存', icon: MemoryStick },
     'pi-temperature': { label: '温度', icon: Thermometer },
 };
 
-/* 技术栈（沿用旧站条目与仓库链接） */
+/* 技术栈 */
 const STACK = [
     { lang: 'Java', frame: 'Spring Boot', repo: 'Fructose-Blog', url: 'https://github.com/Stapxs/Fructose-Blog' },
     { lang: 'TypeScript', frame: 'Vue', repo: 'Stapxs-QQ-Lite-2.0', url: 'https://github.com/Stapxs/Stapxs-QQ-Lite-2.0' },
@@ -54,7 +52,7 @@ const STACK = [
     { lang: 'TypeScript', frame: 'Three.js', repo: 'Dancing-Line', url: 'https://github.com/SSF-Team/Dancing-Line' },
 ];
 
-/* 站点历史：从旧站「维护入职」一文搬运（倒序 → 自上而下新到旧；一天一条） */
+/* 站点历史 */
 const HISTORY: Array<{ year: string; date: string; text: string }> = [
     { year: '2026', date: '2026.11.06', text: '站点更换为 Astro 纯静态页面' },
     { year: '2022', date: '2022.12.31', text: '更换了自己写的新主题 😋' },
