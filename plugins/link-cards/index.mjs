@@ -11,9 +11,11 @@ import { fileURLToPath } from 'node:url';
 import {
 	matchGitHub,
 	matchGitHubReleases,
+	matchGitHubIssue,
 	matchGist,
 	fetchGitHubCard,
 	fetchGitHubReleaseCard,
+	fetchGitHubIssueCard,
 	fetchGistCard,
 } from './github.mjs';
 import { matchBilibili, fetchBilibiliCard } from './bilibili.mjs';
@@ -219,11 +221,12 @@ export const linkCards = {
 			}
 			const gh = matchGitHub(href);
 			const ghRel = gh ? null : matchGitHubReleases(href);
-			const gist = gh || ghRel ? null : matchGist(href);
-			const bili = gh || ghRel || gist ? null : matchBilibili(href);
+			const ghIssue = gh || ghRel ? null : matchGitHubIssue(href);
+			const gist = gh || ghRel || ghIssue ? null : matchGist(href);
+			const bili = gh || ghRel || ghIssue || gist ? null : matchBilibili(href);
 			const internal =
-				gh || ghRel || gist || bili ? null : matchInternal(href);
-			if (!gh && !ghRel && !gist && !bili && !internal) return;
+				gh || ghRel || ghIssue || gist || bili ? null : matchInternal(href);
+			if (!gh && !ghRel && !ghIssue && !gist && !bili && !internal) return;
 
 			const idx = ctx.indexOf(node);
 			if (idx === undefined || !aloneOnLine(p, idx)) {
@@ -239,6 +242,8 @@ export const linkCards = {
 						? await fetchGitHubCard(gh)
 						: ghRel
 						? await fetchGitHubReleaseCard(ghRel)
+						: ghIssue
+						? await fetchGitHubIssueCard(ghIssue)
 						: gist
 						? await fetchGistCard(gist)
 						: await fetchBilibiliCard(bili);

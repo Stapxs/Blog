@@ -1,5 +1,5 @@
 /**
- * GitHub 仓库 / Release / Gist 链接卡片数据
+ * GitHub 仓库 / Release / Issue / Gist 链接卡片数据
  */
 import { fetchCardAsset } from './assets.mjs';
 import { cached } from './cache.mjs';
@@ -47,6 +47,19 @@ export function matchGist(href) {
 		/^https?:\/\/gist\.github\.com\/([A-Za-z0-9_.-]+)\/([0-9a-fA-F]+)\/?$/,
 	);
 	return m ? { owner: m[1], id: m[2] } : null;
+}
+
+/**
+ * 匹配 GitHub Issue 链接（issues/<编号>）
+ * @param {string} href
+ * @returns {{ owner: string, repo: string, number: number } | null}
+ */
+export function matchGitHubIssue(href) {
+	const m = href?.match(
+		/^https?:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)\/issues\/(\d+)\/?$/,
+	);
+	if (!m) return null;
+	return { owner: m[1], repo: m[2], number: Number(m[3]) };
 }
 
 /** @typedef {{ type: 'gh', name: string, desc: string | null, icon: string | null, cover: string | null }} CardData */
@@ -171,6 +184,62 @@ export function fetchGitHubReleaseCard(r) {
 }
 
 /**
+ * 抓取 GitHub Issue 卡片数据
+ * 标题：<owner>/<repo> - <issue 标题>；副标题：issue · <状态> · <发布日期>
+ * @param {{ owner: string, repo: string, number: number }} r
+ * @returns {Promise<CardData | null>} null = issue 不存在 / 实为 PR → 保留普通链接
+ */
+export function fetchGitHubIssueCard(r) {
+	const repoKey = `${r.owner}/${r.repo.toLowerCase()}`;
+	return cached(`gh-issue:${repoKey}#${r.number}`, async () => {
+		const api = await fetch(
+			`https://api.github.com/repos/${r.owner}/${r.repo}/issues/${r.number}`,
+			{ headers: ghHeaders(), signal: AbortSignal.timeout(20_000) },
+		);
+		if (api.status === 404 || api.status === 301 || api.status === 451) {
+			// issue 不存在 / 仓库不可见：不做卡片
+			console.warn(
+				`[link-cards] GitHub issue 不可用（HTTP ${api.status}）：${r.owner}/${r.repo}#${r.number}`,
+			);
+			return null;
+		}
+		if (!api.ok) throw new Error(ghApiError(api.status));
+		const issue = await api.json();
+		if (typeof issue?.title !== 'string') {
+			throw new Error('GitHub API 返回异常');
+		}
+		// issues API 也能按编号取到 PR：此时数据不是 issue，不做卡片
+		if (issue.pull_request) {
+			console.warn(
+				`[link-cards] #${r.number} 是 pull request 而非 issue，保留原链接：${r.owner}/${r.repo}`,
+			);
+			return null;
+		}
+
+		// 头像复用 owner 的 GitHub 头像（与仓库 / release 卡一致）
+		const icon = await fetchCardAsset(
+			`https://github.com/${r.owner}.png`,
+			`gh-${r.owner.toLowerCase()}-avatar`,
+			{ kind: 'avatar' },
+		);
+
+		const date =
+			typeof issue.created_at === 'string'
+				? issue.created_at.slice(0, 10)
+				: null;
+		const state = issueStateText(issue.state, issue.state_reason);
+		const desc = ['issue', state, date].filter(Boolean).join(' · ');
+		return {
+			type: 'gh',
+			name: `${r.owner}/${r.repo} - ${issue.title}`,
+			desc,
+			icon,
+			cover: null,
+		};
+	});
+}
+
+/**
  * 抓取 GitHub Gist 卡片数据
  * 标题：<owner>/<第一个文件名>；副标题：gist · <发布日期>
  * @param {{ owner: string, id: string }} g
@@ -212,6 +281,21 @@ export function fetchGistCard(g) {
 			cover: null,
 		};
 	});
+}
+
+/**
+ * issue 状态中文文案（closed 时按关闭原因细分）
+ * @param {string | undefined} state
+ * @param {string | undefined} reason state_reason
+ */
+function issueStateText(state, reason) {
+	if (state === 'open') return '开放中';
+	if (state === 'closed') {
+		if (reason === 'not_planned') return '已关闭（未计划）';
+		if (reason === 'duplicate') return '已关闭（重复）';
+		return '已关闭';
+	}
+	return null;
 }
 
 /**

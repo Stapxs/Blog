@@ -60,9 +60,12 @@ https://www.bilibili.com/video/BV1xx411c7mD
 | -------------- | ---------------------------------------------------------------- |
 | GitHub 仓库 | `https://github.com/<owner>/<repo>` |
 | GitHub Release | `https://github.com/<owner>/<repo>/releases`（最新）或 `…/releases/tag/<tag>`（指定版本） |
+| GitHub Issue | `https://github.com/<owner>/<repo>/issues/<编号>` |
 | GitHub Gist | `https://gist.github.com/<owner>/<id>` |
 | 哔哩哔哩视频 | `https://www.bilibili.com/video/BV…`（或 `av…` 号） |
 | 站内文章 | 指向本站已知文章的 `/archives/<slug>` 直链，链接文字会作为卡片标题 |
+
+Issue 卡片标题显示 `<owner>/<repo> - <issue 标题>`，小字显示 `issue · <状态（开放中 / 已关闭）> · <发布日期>`；编号对应的是 PR 时（`/issues/<编号>` 也能取到 PR）不生成卡片，保留原链接。
 
 生效条件：
 
