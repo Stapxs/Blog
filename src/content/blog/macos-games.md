@@ -4,7 +4,7 @@ description: ''
 category: '折腾'
 tags: ['macOS']
 author: '林小槐'
-pubDate: '2026-12-07 11:41'
+pubDate: '2026-12-30 14:31:16'
 ---
 
 这是一篇关于我在 macOS 上玩各种游戏的文章，如果你也需要的话可以拿来参考。优先使用 Wine 方案来运行游戏，少数实在没办法解决的问题使用了 Playcover 来运行。
@@ -137,3 +137,13 @@ https://gist.github.com/DasFletchi/1a0da0bd8c12ddc07ba937e5ff2204a0
 ![我的世界：地下城 - 低画质 - 30fps](../../assets/blog/macos-games/FX_Steam_Launcher_2026-12-11_10-42-05.png)
 
 很遗憾的是地下城不支持 DLSS，在套了一层 SteamOS 之后再走兼容层的性能非常的差，上图在最低画质下依旧只勉强达到“电竞帧率”。不过地下城 2 支持了，但是我没买，不太确定能不能用相同的方案跑起来。
+
+### 光遇
+光遇我使用了上面提到的 FineWine 来启动网易发烧启动器，理论上说 CrossOver 也行。此处单独分开说的主要问题是网易发烧启动器在目前的 Wine 下会遇到下载无法开始的问题，这来自 Wine 上游 ZeroMQ 的一个修复 BUG 的调整导致的 BUG：
+https://github.com/zeromq/libzmq/issues/4967
+
+目前可以通过应用一下这个 issue 提到的修改来修复这个问题，因为考虑到提供修改过的没有签名的 dll 是个不安全且不负责任的行为；所以如果你想解决这个问题，可以单独开个容器让你的 AI 看一下这个 issue 并对 dll 进行修补。
+
+另外，光遇可以正常调用到 MacBook 屏幕的 HDR 功能，提供亮瞎眼的光效。
+
+![光·遇 - 最高画质 - 90fps](../../assets/blog/macos-games/光·遇_2026-12-30_11-01-19.png)
