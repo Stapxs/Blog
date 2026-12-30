@@ -138,7 +138,7 @@ https://gist.github.com/DasFletchi/1a0da0bd8c12ddc07ba937e5ff2204a0
 
 很遗憾的是地下城不支持 DLSS，在套了一层 SteamOS 之后再走兼容层的性能非常的差，上图在最低画质下依旧只勉强达到“电竞帧率”。不过地下城 2 支持了，但是我没买，不太确定能不能用相同的方案跑起来。
 
-### 光遇
+### 光·遇
 光遇我使用了上面提到的 FineWine 来启动网易发烧启动器，理论上说 CrossOver 也行。此处单独分开说的主要问题是网易发烧启动器在目前的 Wine 下会遇到下载无法开始的问题，这来自 Wine 上游 ZeroMQ 的一个修复 BUG 的调整导致的 BUG：
 https://github.com/zeromq/libzmq/issues/4967
 

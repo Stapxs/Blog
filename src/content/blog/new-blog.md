@@ -28,7 +28,7 @@ Astro 其实是一个静态页面生成框架并且恰好做了一些博客模�
 ### 零 JS 框架，岛屿架构按需加载 JS
 Astro 默认零 JS，它的构建逻辑会剥离所有客户端 JS 来避免你在开发中无意引入多余的脚本，这使得你可以很轻易的写出移动端友好并且 SEO 非常好看的站点。同时在需要动态运行的部分内容，构建期也会独立剥离按需加载 JS，让其他部分依旧保持静态。
 
-![seo-info](../../assets/blog/new-blog/seo-info.png)
+![seo-info.png](../../assets/blog/new-blog/seo-info.png)
 
 ### UI 框架无关
 Astro 可以混用前端框架来开发，当然本博客全都使用 React 编写，因为我想学一学 React。但最终 Astro 都会将他们汇合到一起编译成静态 HTML，同时继续继承上一点的优点进行动态加载运行时。

@@ -31,7 +31,14 @@ function isWide(ch: string): boolean {
 	);
 }
 
-/* 递归收集元素下所有非空白文本节点（跳过纯空白、去掉 \n\r\t） */
+/* 不参与打字机效果的子树：图注（.md-carousel-caption / .md-img-caption）
+ * 保持直接显示，不乱码化 —— 轮播图注由 mdCarousel.ts 随切图直接改写
+ * 文本，被空白化会坏掉换页后的读取（before-swap 的 blankNode 先于
+ * initMdCarousel 执行）；单图图注则与轮播保持一致的观感 */
+const SKIP_SUBTREE = '.md-carousel-caption, .md-img-caption';
+
+/* 递归收集元素下所有非空白文本节点（跳过纯空白、去掉 \n\r\t；
+ * SKIP_SUBTREE 命中的子树整体不收集） */
 function collectTextNodes(el: Node, out: Text[] = []): Text[] {
 	el.childNodes.forEach((n) => {
 		if (n.nodeType === Node.TEXT_NODE) {
@@ -40,6 +47,11 @@ function collectTextNodes(el: Node, out: Text[] = []): Text[] {
 				t.data = t.data.replace(/(\n|\r|\t)/gm, '');
 				out.push(t);
 			}
+		} else if (
+			n.nodeType === Node.ELEMENT_NODE &&
+			(n as Element).matches(SKIP_SUBTREE)
+		) {
+			/* 命中跳过名单：整棵子树不收集 */
 		} else {
 			collectTextNodes(n, out);
 		}

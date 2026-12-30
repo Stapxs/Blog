@@ -9,6 +9,7 @@ import { linkCards, linkCardsAssets, setLinkCardsSite } from './plugins/link-car
 import { mdAlerts } from './plugins/markdown-alerts/index.mjs';
 import { mdIal } from './plugins/markdown-ial/index.mjs';
 import { mdCarousel } from './plugins/markdown-carousel/index.mjs';
+import { mdImgCaption } from './plugins/markdown-img-caption/index.mjs';
 import { headingAnchors } from './plugins/heading-anchors/index.mjs';
 import { pixelDark, pixelLight } from './plugins/shiki-pixel-themes.mjs';
 import { generatePhotosJson, PHOTOS_DIR } from './scripts/photos-exif.mjs';
@@ -68,7 +69,16 @@ export default defineConfig({
 			// headingAnchors 先于内置 heading-ids 设好标题 id 并追加锚点
 			// mdCarousel 必须在 mdIal 之前：段尾块级 IAL（{: .carousel}）
 			// 不能被 mdIal 当作图片的行内 IAL 吃掉
-			hastPlugins: [mdAlerts, linkCards, mdCarousel, mdIal, headingAnchors],
+			// mdImgCaption 必须在 mdIal 之后：行内 IAL 消化成图片属性后，
+			// 才能识别「带排版 class 的图片不补图注」
+			hastPlugins: [
+				mdAlerts,
+				linkCards,
+				mdCarousel,
+				mdIal,
+				mdImgCaption,
+				headingAnchors,
+			],
 		}),
 		/* 代码高亮 */
 		syntaxHighlight: 'shiki',

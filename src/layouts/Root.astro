@@ -1048,17 +1048,21 @@ const SITE_VERSION = __SITE_VERSION__;
                 ghost.style.transition = `background ${EXIT_FADE}ms ease-in`;
                 ghost.getBoundingClientRect();
                 ghost.style.background = "transparent";
-                // 图片同步淡出
-                ghost.querySelectorAll("img").forEach((im) => {
-                    (im as HTMLElement).animate(
-                        [{ opacity: "1" }, { opacity: "0" }],
-                        {
-                            duration: EXIT_FADE,
-                            easing: "ease-in",
-                            fill: "forwards",
-                        },
-                    );
-                });
+                // 图片与图注同步淡出（图注不参与打字机，退场时随图溶出）
+                ghost.querySelectorAll(
+                    "img, .md-carousel-caption, .md-img-caption",
+                ).forEach(
+                    (im) => {
+                        (im as HTMLElement).animate(
+                            [{ opacity: "1" }, { opacity: "0" }],
+                            {
+                                duration: EXIT_FADE,
+                                easing: "ease-in",
+                                fill: "forwards",
+                            },
+                        );
+                    },
+                );
                 // 文字反向解密，完成后幽灵层自行移除
                 window.setTimeout(() => {
                     play(ghost, {

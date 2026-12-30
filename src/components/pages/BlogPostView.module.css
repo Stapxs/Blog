@@ -141,6 +141,24 @@
 	max-width: 90%;
 }
 
+/* ============ 单图图注 ============ */
+/* plugins/markdown-img-caption 构建期给独占一行、alt 非文件名的图片
+ * 在图后插入 <span class="md-img-caption">（图注与轮播图注同款样式）。
+ * 图片本身保留 p > img 的原排版（居中、上下 2em、宽至多 90%）。 */
+.markdown :global(.md-img-caption) {
+	display: block;
+	margin-top: 0.6em;
+	color: rgb(var(--gray));
+	font-size: 0.8em;
+	line-height: 1.6;
+	text-align: center;
+}
+
+/* 图注贴在图下：吃掉 img 自带的 2em 下边距 */
+.markdown :global(p > img:has(+ .md-img-caption)) {
+	margin-bottom: 0;
+}
+
 .markdown > :last-child {
 	margin-bottom: 0;
 }
